@@ -134,6 +134,19 @@ td.ops button:hover{color:#fff}
 td.ops button:focus-visible{outline:2px solid var(--y)}
 .count{margin-left:auto;font:18px VT323;color:var(--ok);letter-spacing:0;text-shadow:0 0 6px var(--ok)}
 @media(max-width:600px){td.du,th.du,td.n,th.n{display:none}.big{font-size:44px}}
+.curves{grid-column:1/4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.curves button{all:unset;cursor:pointer;background:#0b0a12;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:3px 3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:13px/1 VT323;color:var(--dim);text-transform:uppercase;min-height:44px;box-sizing:border-box}
+.curves button svg{width:100%;height:24px}
+.curves button[aria-checked=true]{border-color:var(--ok);box-shadow:0 0 10px #b6ff2e66;color:var(--ok)}
+.curves button:focus-visible{outline:2px solid var(--y)}
+.cgraph{grid-column:1/4;width:100%;height:64px;background:var(--lcd);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);display:block}
+.cg-a{stroke:var(--a);filter:drop-shadow(0 0 3px var(--a))}.cg-b{stroke:var(--b);filter:drop-shadow(0 0 3px var(--b))}
+.cg-a,.cg-b{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.cg-h{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
+#plan{font-size:18px;color:var(--y);text-shadow:0 0 6px #ffe60066;min-height:1em}
+.bpmtools{display:flex;flex-wrap:wrap;gap:6px}
+.bpmtools textarea{width:100%;height:70px;font-size:12px}
 #hidden{position:absolute;width:200px;height:200px;left:-9999px;top:0}
 @media(prefers-reduced-motion:reduce){.marq span.run{animation:none}.xt i{transition:none}}
 </style>
@@ -176,16 +189,18 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
         <div class="two"><button class="k" id="mixnow" title="Start the crossfade now">Mix now</button><button class="k" id="skip" title="Cut straight to the next track">Skip ▶▶</button></div>
         <div class="xf" aria-label="Crossfader position"><span>A</span><div class="xt"><i id="fader"></i></div><span>B</span></div>
         <div class="lcd" id="status">Load a playlist below</div>
+        <div class="lcd" id="plan" style="padding:2px 8px">&nbsp;</div>
       </div>
       <div class="vu" id="vuB" data-l="B" style="--c:var(--b)"><i></i></div>
     </div>
     <div class="mset">
       <label for="fade">Fade</label><input type="range" id="fade" min="4" max="40" step="1" value="16"><output id="fadeV">16s</output>
-      <label for="curve">Shape</label><select id="curve">
-        <option value="power">Smooth (equal power)</option>
-        <option value="blend">Long blend (both loud mid-mix)</option>
-        <option value="late">Late swap (old drops late)</option>
-      </select>
+      <span>Shape</span><output id="curveV" style="grid-column:2/4;text-align:left;color:var(--ink);text-shadow:none"></output>
+      <div class="curves" id="curves" role="radiogroup" aria-label="Crossfade shape"></div>
+      <svg class="cgraph" id="cgraph" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="50" y1="0" x2="50" y2="40" stroke="#ffffff22" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
+        <polyline class="cg-a" id="cgA"/><polyline class="cg-b" id="cgB"/><line class="cg-h" id="cgH" x1="-5" x2="-5" y1="0" y2="40"/>
+      </svg>
       <label class="k tog"><input type="checkbox" id="sync" checked>Beat sync</label>
       <label for="max">Max ±</label><input type="range" id="max" min="1" max="10" step="1" value="6"><output id="maxV">6%</output>
     </div>
@@ -222,6 +237,11 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
     <ul id="libYT"></ul>
     <h3>Saved playlist links</h3>
     <ul id="libSaved"></ul>
+    <details><summary>Move BPMs and beat grids to another browser</summary>
+      <p class="note">Everything you tap and every BPM found is saved in this browser. Copy it here, then paste it into Autoblend on the other laptop.</p>
+      <div class="bpmtools"><textarea id="dbtext" aria-label="BPM data"></textarea><button class="k" id="dbcopy">Copy my data</button><button class="k" id="dbimport">Import pasted data</button></div>
+      <p class="note" id="dbmsg"></p>
+    </details>
     <details id="setup"><summary>YouTube sign-in setup</summary>
       <p class="note">Sign-in needs a Google OAuth client ID for this site’s address. Paste it here once.</p>
       <div class="row"><input id="cid" placeholder="…apps.googleusercontent.com" aria-label="Google OAuth client ID"><button class="k" id="cidSave">Save</button></div>
@@ -233,6 +253,8 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
     <div class="addrow">
       <textarea id="paste" placeholder="Paste YouTube video or playlist links" aria-label="YouTube links"></textarea>
       <button class="k lit" id="add">Add</button>
+      <button class="k" id="findbpm" title="Look up the BPM of every track that doesn't have one">Find BPMs</button>
+      <button class="k" id="flow" title="Reorder what's still to play so each track is close in BPM to the one before">BPM flow</button>
       <button class="k" id="shuffle">Shuffle</button>
       <button class="k" id="clear">Clear</button>
     </div>
@@ -360,7 +382,7 @@ const titleQ=[]; let titleBusy=0;
 function fetchTitle(id){ if(!M(id).title && !titleQ.includes(id)){ titleQ.push(id); pumpTitles() } }
 function pumpTitles(){
   while (titleBusy<4 && titleQ.length){ const id=titleQ.shift(); titleBusy++;
-    oe('https://www.youtube.com/watch?v='+id).then(j=>{ if(j?.title){M(id).title=j.title;saveMeta();renderQueue()} }).finally(()=>{titleBusy--;pumpTitles()}) }
+    oe('https://www.youtube.com/watch?v='+id).then(j=>{ if(j?.title){M(id).title=j.title; if(j.author_name) M(id).ch=j.author_name; saveMeta();renderQueue()} }).finally(()=>{titleBusy--;pumpTitles()}) }
 }
 async function getListVideos(list){
   if (tokOk()) { try { return await apiListVideos(list) } catch(e){ if(e.message!=='auth') addmsg('<span class="warn">YouTube said: '+esc(e.message)+'</span>') } }
@@ -371,13 +393,14 @@ async function loadList(list, mode, name){
   addmsg(`Loading “${esc(name||'playlist')}”…`);
   const vids=await getListVideos(list);
   if (!vids.length){ addmsg(`<span class="warn">Couldn’t read “${esc(name||list)}”. Private playlists and Liked videos need Connect YouTube; YouTube Mix radio lists can’t be read at all.</span>`); return }
-  for (const v of vids){ const m=M(v.id); if(v.title) m.title=v.title; if(v.dur) m.dur=v.dur }
+  for (const v of vids){ const m=M(v.id); if(v.title) m.title=v.title; if(v.dur) m.dur=v.dur; if(v.ch) m.ch=v.ch }
   saveMeta();
   const entries=vids.map(v=>mkE(v.id));
   if (mode==='replace'){ queue=queue.filter(e=>e.k===S.cur||e.k===S.mix?.qk).concat(entries); S.sort=null }
   else queue=queue.concat(entries);
   entries.forEach(e=>fetchTitle(e.id));
   afterQueueChange();
+  setTimeout(()=>entries.slice(0,12).forEach(e=>findBPM(e.id)),1500);   // the first few straight away; Find BPMs does the rest
   addmsg(`${mode==='replace'?'Loaded':'Added'} ${entries.length} tracks from “${esc(name||'playlist')}”${vids.skipped?` (${vids.skipped} can’t be embedded, left out)`:''}.`);
 }
 async function addLinks(){
@@ -396,6 +419,138 @@ async function addLinks(){
     addmsg(items.some(i=>i.list) ? $('addmsg').innerHTML+' '+t : t) }
 }
 const addmsg = h => $('addmsg').innerHTML=h;
+
+/* ---------- BPM finder ----------
+   YouTube's audio can't be read by a web page, but Deezer and iTunes hand out 30-second previews
+   that can. So: work out artist and title from the video, find the song there, download its
+   preview and measure the tempo from the kick drum. Results are kept in this browser. */
+const lookups=new Set(); const bpmQ=[]; let bpmBusy=0, sweep=null;
+function parseSong(id){
+  const m=M(id); let t=(m.title||'').replace(/\[[^\]]*\]/g,' ');
+  const mix=(t.match(/\(([^)]*\b(?:mix|remix|edit|dub|rework|version|vip|bootleg)\b[^)]*)\)/i)||[])[1]||'';
+  t=t.replace(/\([^)]*\)/g,' ').replace(/\b(official\s+(music\s+)?video|official\s+audio|music\s+video|lyrics?|lyric\s+video|visuali[sz]er|audio|video|hd|hq|4k|out\s+now|free\s+download)\b/gi,' ');
+  let [artist,...rest]=t.split(/\s+[-–—|:]\s+/); let title=rest.join(' ');
+  let fromCh=false;
+  if (!title){ title=artist; artist=(m.ch||'').replace(/\s*-\s*Topic$|VEVO$|\s+Official$/i,''); fromCh=true }
+  const ft=s=>s.replace(/\s+(?:feat\.?|ft\.?|featuring|x|&|vs\.?)\s+.*$/i,'');
+  return {artist:ft(artist).trim(), title:ft(title).replace(/\s+/g,' ').trim(), mix:mix.trim(), fromCh};
+}
+const words=s=>(s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(w=>w.length>1&&!/^(the|and|mix|original|feat|ft|remix|edit|radio|extended)$/.test(w));
+function matchScore(want,cArtist,cTitle){
+  const tw=words(want.title), aw=words(want.artist), ct=new Set(words(cTitle)), ca=new Set(words(cArtist+' '+cTitle));
+  if (!tw.length) return 0;
+  const t=tw.filter(w=>ct.has(w)).length/tw.length, a=aw.length?aw.filter(w=>ca.has(w)).length/aw.length:.5;
+  const mw=words(want.mix), mixHit=mw.length?mw.filter(w=>ct.has(w)||ca.has(w)).length/mw.length:0;
+  // other versions of the song often have a different tempo
+  const odd=/\b(acoustic|live|unplugged|instrumental|karaoke|cover|slowed|sped|nightcore|piano|orchestral|lullaby|tribute|acapella|a cappella|8d|reverb)\b/i;
+  // a named mix in brackets that we didn't ask for (e.g. "(Mood II Swing Radio Edit)") is probably a different version
+  const std=new Set(['radio','edit','original','extended','mix','version','remaster','remastered','single','album','club','12','7','inch']);
+  const wantAll=new Set(words(want.artist+' '+want.title+' '+want.mix));
+  const named=[...cTitle.matchAll(/[(\[]([^)\]]*)[)\]]/g)].flatMap(x=>words(x[1])).filter(w=>!std.has(w)&&!/^\d{4}$/.test(w)&&!wantAll.has(w));
+  const pen=(odd.test(cTitle)&&!odd.test(want.title+' '+want.mix)?1.2:0) + (named.length?.5:0);
+  return t<.6||(aw.length&&a===0) ? 0 : Math.max(.01,t+a+mixHit*.5-pen);
+}
+function jsonp(url){ return new Promise((res,rej)=>{ const cb='dz'+Math.random().toString(36).slice(2), s=document.createElement('script');
+  const done=()=>{ delete window[cb]; s.remove(); clearTimeout(to) }, to=setTimeout(()=>{done();rej(new Error('timeout'))},12000);
+  window[cb]=d=>{done();res(d)}; s.onerror=()=>{done();rej(new Error('network'))};
+  s.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb; document.head.appendChild(s) }) }
+async function candidates(want){
+  const q=[want.artist,want.title,want.mix].filter(Boolean).join(' '), q2=[want.artist,want.title].filter(Boolean).join(' ');
+  const out=[];
+  for (const query of q===q2?[q]:[q,q2]){
+    try{ const d=await jsonp('https://api.deezer.com/search?limit=8&q='+encodeURIComponent(query));
+      for (const x of d.data||[]) out.push({src:'Deezer',id:x.id,artist:x.artist?.name||'',title:x.title||'',preview:x.preview}) }catch{}
+    try{ const d=await fetch('https://itunes.apple.com/search?entity=song&limit=8&term='+encodeURIComponent(query)).then(r=>r.json());
+      for (const x of d.results||[]) out.push({src:'iTunes',artist:x.artistName||'',title:x.trackName||'',preview:x.previewUrl}) }catch{}
+    if (out.some(c=>matchScore(want,c.artist,c.title)>0)) break;
+  }
+  return out.map(c=>({...c,score:matchScore(want,c.artist,c.title)})).filter(c=>c.score>0&&c.preview).sort((a,b)=>b.score-a.score);
+}
+let actx=null;
+async function analyse(url){
+  const buf=await fetch(url).then(r=>{ if(!r.ok) throw new Error('preview '+r.status); return r.arrayBuffer() });
+  actx ??= new (window.AudioContext||window.webkitAudioContext)();
+  const audio=await actx.decodeAudioData(buf);
+  return detectTempo(audio);
+}
+async function bandEnergy(audio,type,freq,sr,hop){
+  const len=Math.floor(audio.duration*sr), oc=new OfflineAudioContext(1,len,sr), src=oc.createBufferSource(); src.buffer=audio;
+  const f=oc.createBiquadFilter(); f.type=type; f.frequency.value=freq; src.connect(f); f.connect(oc.destination); src.start();
+  const x=(await oc.startRendering()).getChannelData(0), n=Math.floor(len/hop), e=new Float32Array(n);
+  for (let i=0;i<n;i++){ let s=0; for(let j=i*hop,J=j+hop*2;j<J&&j<len;j++) s+=x[j]*x[j]; e[i]=Math.log(1e-8+s) }
+  const o=new Float32Array(n); for (let i=1;i<n;i++) o[i]=Math.max(0,e[i]-e[i-1]);
+  let mu=0; for (const v of o) mu+=v; mu/=n; let sd=0; for (const v of o) sd+=(v-mu)**2; sd=Math.sqrt(sd/n)||1;
+  for (let i=0;i<n;i++) o[i]=(o[i]-mu)/sd;
+  return o;
+}
+async function detectTempo(audio){
+  const sr=11025, hop=64, fps=sr/hop;
+  const lo=await bandEnergy(audio,'lowpass',160,sr,hop), hi=await bandEnergy(audio,'highpass',3000,sr,hop);
+  const n=lo.length, o=new Float32Array(n); for (let i=0;i<n;i++) o[i]=Math.max(0,lo[i])+.4*Math.max(0,hi[i]);
+  const at=v=>{ const i=v|0, f=v-i; return i+1<n ? o[i]*(1-f)+o[i+1]*f : 0 };
+  const comb=bpm=>{ const P=fps*60/bpm; let best=0;
+    for (let ph=0;ph<P;ph+=1){ let s=0,k=0; for (let v=ph;v<n-1;v+=P){ s+=at(v); k++ } if(k&&s/k>best) best=s/k } return best };
+  let bestB=0,bestS=-1;
+  for (let b=78;b<=180;b+=.25){ const sc=comb(b); if(sc>bestS){bestS=sc;bestB=b} }
+  const refine=b0=>{ let bb=b0, bs=comb(b0); for (let b=b0-.3;b<=b0+.3;b+=.01){ const sc=comb(b); if(sc>bs){bs=sc;bb=b} } return [bb,bs] };
+  const fold=b=>{ while(b<90) b*=2; while(b>=180) b/=2; return b };
+  [bestB,bestS]=refine(bestB);
+  // swung or syncopated beats can make a related tempo (3/4, 2/3, 4/3...) win by a little;
+  // prefer whichever sits in the usual dance range when it's nearly as strong
+  const prior=b=>.7+.3*Math.exp(-.5*(Math.log2(b/124)/.25)**2);
+  let pick=[fold(bestB),bestS], pickW=bestS*prior(fold(bestB));
+  for (const f of [3/4,2/3,4/3,3/2,1/2,2]){ const alt=fold(bestB*f); const [ab,as]=refine(alt); const w=as*prior(ab); if(as>=bestS*.6 && w>pickW){ pick=[ab,as]; pickW=w } }
+  bestS=pick[1]; let bpm=fold(pick[0]);
+  // most dance tracks sit on a whole number
+  if (Math.abs(bpm-Math.round(bpm))<.35) bpm=Math.round(bpm);
+  return {bpm:+bpm.toFixed(2), strength:bestS};
+}
+function findBPM(id,force){
+  const m=M(id);
+  if (!force && (m.bpm || m.bpmMiss || lookups.has(id))) return;
+  if (bpmQ.includes(id)) return;
+  if (force) delete m.bpmMiss;
+  bpmQ.push(id); pumpBPM();
+}
+function pumpBPM(){
+  while (bpmBusy<2 && bpmQ.length){ const id=bpmQ.shift(); bpmBusy++; lookups.add(id); renderQueue();
+    lookupOne(id).catch(()=>{}).finally(()=>{ bpmBusy--; lookups.delete(id); if(sweep){ sweep.done++; sweepMsg() } renderQueue(); pumpBPM() }) }
+}
+async function lookupOne(id){
+  const m=M(id); if(!m.title){ await new Promise(r=>setTimeout(r,1500)); if(!m.title) return }
+  const want=parseSong(id); let cs=await candidates(want);
+  if (!cs.length && want.fromCh){ want.artist=''; cs=await candidates(want) }   // the channel was a label, not the artist
+  // measure the best few matches (different previews catch different parts of the song) and let them vote
+  const res=[];
+  for (const c of cs.filter(c=>c.score>=cs[0].score-.6).slice(0,3)){
+    try{ const r=await analyse(c.preview); if (r.strength>=.8) res.push({...r,c}) }catch{}
+  }
+  if (res.length){
+    const fold=(a,b)=>Math.min(Math.abs(a-b),Math.abs(a-2*b),Math.abs(2*a-b));
+    let best=null, bestW=-1;
+    for (const r of res){ const w=res.filter(x=>fold(x.bpm,r.bpm)<1).reduce((a,x)=>a+x.strength,0)+r.c.score*.3; if(w>bestW){bestW=w;best=r} }
+    if (m.bpmSrc==='tap'||m.bpmSrc==='typed') return;      // the user set it meanwhile
+    if (m.anchor!=null && m.bpm && Math.abs(m.bpm-best.bpm)>1.5) m.anchor=null;
+    m.bpm=best.bpm; m.bpmSrc=best.c.src; m.bpmRef=`${best.c.artist} – ${best.c.title}`; delete m.bpmMiss; saveMeta();
+    if (sweep) sweep.found++; return;
+  }
+  m.bpmMiss = cs.length ? 'Found a match but couldn’t measure its tempo' : `No match on Deezer or iTunes for “${[want.artist,want.title].filter(Boolean).join(' – ')}”`;
+  saveMeta();
+}
+function sweepMsg(){ if(!sweep) return; addmsg(sweep.done<sweep.total ? `Finding BPMs… ${sweep.done}/${sweep.total} checked · ${sweep.found} found` : `BPM sweep done: ${sweep.found} of ${sweep.total} found. Hover a cyan BPM to see what it was measured from.`); if(sweep.done>=sweep.total) sweep=null }
+$('findbpm').onclick=()=>{ const ids=[...new Set(queue.map(e=>e.id))].filter(id=>!M(id).bpm);
+  ids.forEach(id=>delete M(id).bpmMiss);
+  if(!ids.length){ addmsg('Every track in the set list already has a BPM.'); return }
+  sweep={total:ids.length,done:0,found:0}; ids.forEach(id=>findBPM(id)); sweepMsg() };
+$('flow').onclick=()=>{ const L=locked(), rest=queue.slice(L), head=queue.slice(0,L);
+  let cur=M(queue[L-1]?.id||'').bpm || Math.min(...rest.map(e=>M(e.id).bpm||1e9)); const out=[], pool=rest.filter(e=>M(e.id).bpm), none=rest.filter(e=>!M(e.id).bpm);
+  while (pool.length){ let bi=0, bd=1e9; pool.forEach((e,i)=>{ const d=Math.abs(M(e.id).bpm-cur); if(d<bd-.01){bd=d;bi=i} }); const [e]=pool.splice(bi,1); out.push(e); cur=M(e.id).bpm }
+  queue=head.concat(out,none); S.sort=null; afterQueueChange(); addmsg(`Reordered ${out.length} tracks so each one is near the last in BPM${none.length?`; ${none.length} without a BPM are at the end`:''}.`) };
+$('dbcopy').onclick=async()=>{ const keep={}; for (const [id,m] of Object.entries(meta)) if(m.bpm||m.in||m.out) keep[id]={title:m.title,bpm:m.bpm,bpmSrc:m.bpmSrc,bpmRef:m.bpmRef,anchor:m.anchor,in:m.in,out:m.out};
+  const t=JSON.stringify(keep); $('dbtext').value=t; try{ await navigator.clipboard.writeText(t); $('dbmsg').textContent=`Copied ${Object.keys(keep).length} tracks.` }catch{ $('dbtext').select(); $('dbmsg').textContent='Selected below: copy it with ⌘C.' } };
+$('dbimport').onclick=()=>{ try{ const d=JSON.parse($('dbtext').value); let n=0; for (const [id,v] of Object.entries(d)){ if(!/^[\w-]{11}$/.test(id)||typeof v!=='object') continue; const m=M(id);
+    for (const k of ['title','bpm','bpmSrc','bpmRef','anchor','in','out']) if(v[k]!=null && (k!=='title'||!m.title)) m[k]=v[k]; n++ }
+  saveMeta(); renderQueue(); $('dbmsg').textContent=`Imported ${n} tracks.` }catch{ $('dbmsg').textContent='That doesn’t look like Autoblend data.' } };
 
 /* ---------- YouTube sign-in (Google OAuth, read-only) ---------- */
 let tok=null, tokExp=0, tokenClient=null;
@@ -438,7 +593,7 @@ const isoDur = s => { const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s||'');
 async function apiListVideos(list){
   const items=[]; let pt;
   do{ const j=await api('playlistItems',{part:'snippet,contentDetails',playlistId:list,maxResults:50,pageToken:pt});
-    for (const it of j.items||[]){ const t=it.snippet?.title; if(t==='Private video'||t==='Deleted video') continue; items.push({id:it.contentDetails.videoId,title:t}) }
+    for (const it of j.items||[]){ const t=it.snippet?.title; if(t==='Private video'||t==='Deleted video') continue; items.push({id:it.contentDetails.videoId,title:t,ch:it.snippet?.videoOwnerChannelTitle}) }
     pt=j.nextPageToken }while(pt && items.length<2000);
   const keep=[]; keep.skipped=0;
   for (let i=0;i<items.length;i+=50){ const chunk=items.slice(i,i+50);
@@ -479,9 +634,9 @@ function renderQueue(){
       <td><button class="grip" aria-label="Move ${esc(t)}: drag, or use arrow keys">⋮⋮</button></td>
       <td class="n">${i+1}</td>
       <td class="tt" title="${esc(t)}">${esc(t)}${m.anchor!=null&&m.bpm?'<i class="gr" title="Beat grid saved">●</i>':''}<a href="https://www.beatport.com/search?q=${encodeURIComponent((m.title||'').replace(/\(.*?\)|\[.*?\]|official|video|audio|visuali[sz]er|lyrics?|hd/gi,''))}" target="_blank" rel="noopener" title="Look up the BPM on Beatport">bp</a></td>
-      <td><input type="number" step="0.1" min="60" max="200" placeholder="---" value="${m.bpm?+(+m.bpm).toFixed(2):''}" aria-label="BPM for ${esc(t)}" data-bpm="${e.k}"></td>
+      <td><input type="number" step="0.1" min="60" max="200" placeholder="${lookups.has(e.id)?'…':m.bpmMiss?'?':'---'}" value="${m.bpm?+(+m.bpm).toFixed(2):''}" aria-label="BPM for ${esc(t)}" data-bpm="${e.k}"${m.bpmSrc&&m.bpmSrc!=='tap'&&m.bpmSrc!=='typed'?` class="auto" title="Measured from the ${esc(m.bpmSrc)} preview of ${esc(m.bpmRef||'')}"`:m.bpmMiss?` title="${esc(m.bpmMiss)}"`:''}></td>
       <td class="du">${m.dur?fmt(m.dur):''}</td>
-      <td class="ops"><button data-go="${e.k}" title="${S.phase==='idle'?'Start the set here':'Play this next'}" aria-label="Play ${esc(t)} next">▶</button><button data-del="${e.k}" title="Remove" aria-label="Remove ${esc(t)}">✕</button></td>
+      <td class="ops"><button data-find="${e.k}" title="Look up this track's BPM again" aria-label="Look up BPM for ${esc(t)}">⌕</button><button data-go="${e.k}" title="${S.phase==='idle'?'Start the set here':'Play this next'}" aria-label="Play ${esc(t)} next">▶</button><button data-del="${e.k}" title="Remove" aria-label="Remove ${esc(t)}">✕</button></td>
     </tr>`}).join('');
   const tot=queue.reduce((a,e)=>a+(M(e.id).dur||0),0);
   $('count').textContent = queue.length ? `${queue.length} tracks${tot?' · '+fmt(tot):''}` : '';
@@ -492,7 +647,8 @@ const locked = () => S.phase==='idle' ? 0 : Math.max(idx()+1, S.mix ? queue.find
 const tb=$('queue');
 tb.addEventListener('focusout',()=>setTimeout(()=>{ if(rqPending){rqPending=false;renderQueue()} }));
 tb.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-go],button[data-del]'); if(!b) return;
+  const b=e.target.closest('button[data-go],button[data-del],button[data-find]'); if(!b) return;
+  if (b.dataset.find){ const x=queue.find(q=>q.k===b.dataset.find); if(x) findBPM(x.id,true); return }
   if (b.dataset.del){ const k=b.dataset.del; if(k===S.cur||k===S.mix?.qk) return; queue=queue.filter(x=>x.k!==k) }
   if (b.dataset.go){ const k=b.dataset.go;
     if (S.phase==='idle'){ S.pick=k; play(); return }
@@ -502,7 +658,7 @@ tb.addEventListener('click',e=>{
 tb.addEventListener('dblclick',e=>{ const tr=e.target.closest('tr'); if(tr&&!e.target.closest('input,button,a')) tr.querySelector('[data-go]').click() });
 tb.addEventListener('change',e=>{ const k=e.target.dataset.bpm; if(!k) return;
   const v=parseFloat(e.target.value), m=M(queue.find(x=>x.k===k).id);
-  if (v>=60&&v<=200){ if(m.bpm!==v){ if(m.anchor!=null && Math.abs((m.bpm||0)-v)>1.5) m.anchor=null; m.bpm=v } } else { delete m.bpm; m.anchor=null }
+  if (v>=60&&v<=200){ if(m.bpm!==v){ if(m.anchor!=null && Math.abs((m.bpm||0)-v)>1.5) m.anchor=null; m.bpm=v; m.bpmSrc='typed' } } else { delete m.bpm; delete m.bpmSrc; m.anchor=null }
   saveMeta(); rqPending=true });
 // drag to reorder
 tb.addEventListener('pointerdown',e=>{ const g=e.target.closest('.grip'); if(!g) return; e.preventDefault();
@@ -545,6 +701,7 @@ function prepareNext(){
   const k=other(S.active), ni=nextIdx();
   if (ni<0){ if(D[k].vid) loadOn(k,null); return }
   if (D[k].qk!==queue[ni].k) loadOn(k,queue[ni],false);
+  findBPM(queue[ni].id); if (queue[ni+1]) findBPM(queue[ni+1].id);
 }
 function setVol(k,v){ v=Math.round(Math.max(0,Math.min(100,v))); const d=D[k]; if(d.vol!==v){d.vol=v; d.p?.setVolume(v)} }
 function setRate(k,r,force){ const d=D[k], Q=S.Q||0, t=performance.now();
@@ -584,22 +741,52 @@ function beginMix(){
   // start the new track on the same beat fraction as the old one
   let pos=startPos(di.vid);
   const go=grid(from), gi=mi.bpm&&mi.anchor!=null?{bpm:mi.bpm,anchor:mi.anchor}:null;
-  let rate=1, ctl=false;
-  if (set.sync && S.Q && go && gi){ const r=go.bpm/gi.bpm; if(Math.abs(r-1)<=set.max/100){ rate=r; ctl=true } }
+  const pl=plan(from,e.id); let rate=pl.rate, ctl=pl.mode==='phase', avg=pl.mode==='tempo';
   if (set.sync && go && gi){
     const ph=(((now(from)-go.anchor)*go.bpm/60)%1+1)%1, spb=60/gi.bpm;
     const n=Math.ceil((pos-gi.anchor)/spb - ph);
     pos = gi.anchor + (n+ph)*spb + .15*rate;   // the player takes a moment to start
   }
   setRate(to,rate,true); di.p.seekTo(pos,true); setVol(to,0); di.p.playVideo();
-  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,ctl,qk:e.k};
-  S.phase='mixing'; status(`Mixing into ${to}${ctl?' · beat sync':go&&gi&&set.sync?' · on the beat':''}`); renderQueue();
+  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,ctl,avg,acc:0,last:0,qk:e.k};
+  S.phase='mixing'; status(`Mixing into ${to}${ctl?' · beat lock':avg?' · tempo match':go&&gi&&set.sync?' · on the beat':''}`); renderQueue();
 }
-function curve(p){
-  p=Math.max(0,Math.min(1,p));
-  if (set.curve==='blend') return [Math.min(1,2-2*p)*100, Math.min(1,2*p)*100];
-  if (set.curve==='late') return [Math.cos(Math.max(0,p*2-1)*Math.PI/2)*100, Math.sin(p*Math.PI/2)**2*100];
-  return [Math.cos(p*Math.PI/2)*100, Math.sin(p*Math.PI/2)*100];
+/* crossfade shapes: each gives [outgoing, incoming] gain for progress p from 0 to 1 */
+const H=Math.PI/2, cl=v=>Math.max(0,Math.min(1,v)), ss=v=>{v=cl(v);return v*v*(3-2*v)};
+const CURVES=[
+  {id:'power', name:'Smooth',   f:p=>[Math.cos(p*H),Math.sin(p*H)]},
+  {id:'linear',name:'Linear',   f:p=>[1-p,p]},
+  {id:'scurve',name:'S-curve',  f:p=>[1-ss(p),ss(p)]},
+  {id:'blend', name:'Blend',    f:p=>[cl(2-2*p),cl(2*p)]},
+  {id:'late',  name:'Late swap',f:p=>[Math.cos(cl(p*2-1)*H),Math.sin(p*H)**2]},
+  {id:'early', name:'Early in', f:p=>[Math.cos(p*H)**2,Math.sin(cl(p*2)*H)]},
+  {id:'slow',  name:'Slow burn',f:p=>[1-p**3,p**3]},
+  {id:'cut',   name:'Quick cut',f:p=>[1-ss((p-.42)/.16),ss((p-.42)/.16)]},
+];
+const curveOf=()=>CURVES.find(c=>c.id===set.curve)||CURVES[0];
+function curve(p){ const [o,i]=curveOf().f(cl(p)); return [o*100,i*100] }
+const pts=(f,j,h=40)=>Array.from({length:41},(_,n)=>{const p=n/40;return `${(p*100).toFixed(1)},${(h-1-f(p)[j]*(h-2)).toFixed(1)}`}).join(' ');
+function drawCurves(){
+  $('curves').innerHTML=CURVES.map(c=>`<button role="radio" aria-checked="${c.id===set.curve}" data-c="${c.id}" title="${c.name}"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline class="cg-a" points="${pts(c.f,0)}"/><polyline class="cg-b" points="${pts(c.f,1)}"/></svg>${c.name}</button>`).join('');
+  const c=curveOf(); $('cgA').setAttribute('points',pts(c.f,0)); $('cgB').setAttribute('points',pts(c.f,1)); $('curveV').textContent=c.name;
+}
+$('curves').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; set.curve=b.dataset.c; LS.set('settings',set); drawCurves(); b.blur(); $('curves').querySelector(`[data-c="${set.curve}"]`)?.focus() });
+$('curves').addEventListener('keydown',e=>{ if(!/^Arrow/.test(e.key)) return; e.preventDefault(); const i=CURVES.findIndex(c=>c.id===set.curve), n=(i+(/Right|Down/.test(e.key)?1:-1)+CURVES.length)%CURVES.length; set.curve=CURVES[n].id; LS.set('settings',set); drawCurves(); $('curves').querySelector(`[data-c="${set.curve}"]`).focus() });
+
+/* what the next mix will do, worked out before it starts */
+function plan(from,nextId){
+  const m=M(D[from].vid||''), n=M(nextId), go=grid(from), gi=n.bpm&&n.anchor!=null;
+  if (!m.bpm || !n.bpm) return {rate:1,mode:'none',a:m.bpm,b:n.bpm};
+  let r=m.bpm/n.bpm; for (const f of [2,.5]) if (Math.abs(m.bpm/(n.bpm*f)-1)<Math.abs(r-1)) r=m.bpm/(n.bpm*f);   // a track at half or double speed
+  const pct=(r-1)*100, ok=set.sync && S.Q!==0 && Math.abs(pct)<=set.max;
+  return {rate: ok&&S.Q?r:1, pct, a:m.bpm, b:n.bpm, mode: !ok?'far': go&&gi?'phase':'tempo', grids:!!(go&&gi)};
+}
+function showPlan(pl){
+  let h='&nbsp;';
+  if (pl){ const f=v=>v?(+v).toFixed(1):'?';
+    h = pl.mode==='none' ? `${f(pl.a)} → ${f(pl.b)} bpm · no tempo match` :
+        `${f(pl.a)} → ${f(pl.b)} · ${pl.pct>=0?'+':''}${pl.pct.toFixed(1)}% · ${pl.mode==='phase'?'beat lock':pl.mode==='tempo'?'tempo match (tap B to lock beats)':Math.abs(pl.pct)>set.max?'too far apart':'sync off'}`; }
+  if ($('plan').innerHTML!==h) $('plan').innerHTML=h;
 }
 function finishMix(){
   const {from,to,qk}=S.mix; D[from].p.pauseVideo(); setVol(from,0); setVol(to,100);
@@ -619,7 +806,8 @@ function tick(){
         const ni=nextIdx(), o=D[other(a)];
         if (ni>=0 && t>mixAt-15 && !o.pre && !o.buffering && o.state!==1 && o.state!==3 && o.qk===queue[ni].k){ o.buffering=true; setVol(other(a),0); o.p.playVideo() }
         if (ni>=0 && t>=mixAt) beginMix();
-        else status(ni>=0 ? `Next mix in ${fmt(mixAt-t)}${beatsLinedUp()?' · synced':''}` : 'Last track in the set');
+        else status(ni>=0 ? `Next mix in ${fmt(mixAt-t)}` : 'Last track in the set');
+        showPlan(ni>=0 ? plan(a,queue[ni].id) : null);
       }
     }
     if (S.phase==='mixing'){
@@ -629,6 +817,10 @@ function tick(){
       // keep the kicks together: YouTube may only offer coarse speeds, so pick between the two
       // nearest to the ideal one depending on whether the new track is ahead or behind
       let r=x.ideal;
+      if (x.avg && x.start){   // tempos matched on average: alternate the two nearest speeds so they balance out
+        const Q=S.Q, tn=performance.now(), dt=x.last?(tn-x.last)/1000:0; x.last=tn; x.acc+=(x.ideal-di.rate)*dt;
+        const lo=Math.floor(x.ideal/Q+1e-9)*Q, hi=lo+Q; r = Math.abs(x.ideal-lo)<1e-6 ? lo : (x.acc>0?hi:lo);
+      }
       if (x.ctl && x.start){
         const bo=beatPos(x.from), bi=beatPos(x.to);
         if (bo!=null && bi!=null){ let e=(bi-bo)%1; if(e>.5)e-=1; if(e<-.5)e+=1; x.err=e;
@@ -677,6 +869,8 @@ function showDecks(){
     const live = k===S.active&&S.phase!=='idle', inc = S.mix?.to===k;
     $('st'+k).textContent = !d.vid?'empty': inc?'mixing in': live?(S.paused?'paused':S.mix?'mixing out':'live'):'cued';
   }
+  const ph=$('cgH'), mp = S.mix&&S.mix.start ? cl((performance.now()-S.mix.start)/S.mix.len)*100 : -5;
+  ph.setAttribute('x1',mp); ph.setAttribute('x2',mp);
   const tot=D.A.vol+D.B.vol;
   const x = S.phase==='idle' ? 50 : tot ? D.B.vol/tot*100 : (S.active==='A'?0:100);
   $('fader').style.left=x+'%';
@@ -695,7 +889,7 @@ for (const k of ['A','B']){
     const known=M(d.vid).bpm;                     // a typed (e.g. Beatport) BPM beats a tapped one
     if (known && Math.abs(known-bpm)<1.5){ bpm=known; spb=60/bpm }
     else if (Math.abs(bpm-Math.round(bpm))<.3){ bpm=Math.round(bpm); spb=60/bpm }
-    const m=M(d.vid); m.bpm=bpm; m.anchor=tp.reduce((a,t,i)=>a+(t-i*spb),0)/n - .03; saveMeta(); renderQueue();
+    const m=M(d.vid); if(!(known && bpm===known)) m.bpmSrc='tap'; m.bpm=bpm; m.anchor=tp.reduce((a,t,i)=>a+(t-i*spb),0)/n - .03; saveMeta(); renderQueue();
     $('tap'+k).textContent=`${bpm.toFixed(1)} · ${n} taps`;
   };
   $('in'+k).onclick=()=>{ const d=D[k]; if(!d.vid) return; M(d.vid).in=Math.max(0,Math.floor(now(k))); saveMeta(); flash('in'+k,'Saved') };
@@ -711,14 +905,14 @@ function flash(id,txt){ const b=$(id), o=b.textContent; b.textContent=txt; setTi
 function bindSet(id,key,fmtv){ const e=$(id); if(e.type==='checkbox') e.checked=set[key]; else e.value=set[key];
   const up=()=>{ set[key]= e.type==='checkbox'?e.checked: e.type==='range'?+e.value:e.value; if(fmtv)$(id+'V').textContent=fmtv(set[key]); LS.set('settings',set) };
   e.addEventListener('input',up); e.addEventListener('change',up); up() }
-bindSet('fade','fade',v=>v+'s'); bindSet('curve','curve'); bindSet('sync','sync'); bindSet('max','max',v=>v+'%');
+bindSet('fade','fade',v=>v+'s'); drawCurves(); bindSet('sync','sync'); bindSet('max','max',v=>v+'%');
 document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,select,button')) return; if(e.code==='Space'){e.preventDefault();play()} });
 
 /* a worker-driven clock keeps fades smooth even when the tab is in the background */
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));
 w.onmessage=tick;
 renderLib(); renderQueue(); queue.forEach(e=>fetchTitle(e.id));
-window.AB={S,D,M,queue:()=>queue,now,beatPos,set};   // handy for poking around in the console
+window.AB={S,D,M,queue:()=>queue,now,beatPos,set,findBPM,lookupOne,plan};   // handy for poking around in the console
 }
 </script>
 </body>
