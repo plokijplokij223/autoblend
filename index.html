@@ -13,9 +13,20 @@ body{margin:0;color:var(--ink);font:15px/1.45 "Chakra Petch",system-ui,sans-seri
   background:radial-gradient(ellipse 80% 45% at 50% -10%,#2a1240 0,transparent 70%),linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/36px 36px,linear-gradient(#ffffff05 1px,transparent 1px) 0 0/36px 36px,var(--bg)}
 button,select,input,textarea{font:inherit;color:inherit}
 .wrap{max-width:1320px;margin:0 auto;padding:14px 12px 30px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;margin-bottom:12px;text-align:center}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 0;margin-bottom:12px;text-align:center}
 .logo{font:400 clamp(30px,5vw,46px)/1 Monoton,sans-serif;margin:0;color:#fff;letter-spacing:.04em;text-shadow:0 0 4px #fff,0 0 12px var(--pk),0 0 28px var(--pk),0 0 48px #ff2bd688}
-.tag{font:22px/1 VT323,monospace;color:var(--ok);text-shadow:0 0 8px #36ff5e88}
+.tag{font:22px/1 VT323,monospace;color:var(--ok);text-shadow:0 0 8px #36ff5e88;margin-left:18px;max-width:760px;white-space:nowrap;overflow:hidden;
+  transition:opacity 1.4s ease,max-width 1.8s cubic-bezier(.6,0,.2,1) 1s,margin 1.8s cubic-bezier(.6,0,.2,1) 1s}
+@media(max-width:760px){.tag{white-space:normal;margin-left:0}}
+header.settle .tag{opacity:0;max-width:0;margin-left:0}
+header.settle .brand{animation:swish 2.4s cubic-bezier(.2,.8,.2,1) 1s both}
+@keyframes swish{0%{transform:none;filter:none}35%{transform:translateX(14px) skewX(-7deg);filter:blur(1.2px)}70%{transform:translateX(-3px) skewX(1deg);filter:none}100%{transform:none}}
+.sparkle{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0;
+  background:radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/46px 46px,radial-gradient(circle,#ffe66a 0 1px,transparent 1.6px) 23px 17px/46px 46px,radial-gradient(circle,#ff9be9 0 .8px,transparent 1.4px) 11px 31px/46px 46px;
+  -webkit-mask:linear-gradient(105deg,transparent 40%,#000 47%,#000 53%,transparent 60%) 0 0/300% 100% no-repeat;mask:linear-gradient(105deg,transparent 40%,#000 47%,#000 53%,transparent 60%) 0 0/300% 100% no-repeat;
+  animation:sweep 3.4s ease-in-out forwards}
+@keyframes sweep{0%{opacity:0;-webkit-mask-position:100% 0;mask-position:100% 0}12%{opacity:.6}85%{opacity:.6}100%{opacity:0;-webkit-mask-position:0 0;mask-position:0 0}}
+@media(prefers-reduced-motion:reduce){header.settle .brand{animation:none}.tag{transition:opacity 1s}}
 .brand{display:flex;align-items:flex-end;gap:10px}
 .by{font:400 clamp(20px,2.6vw,28px)/1 Yellowtail,cursive;color:#ffd6f5;transform:rotate(-6deg) translateY(-4px);text-shadow:0 0 3px #fff,0 0 10px var(--pk),0 0 22px var(--pk)}
 .by.pulse{animation:sig 2.6s ease-in-out}
@@ -37,7 +48,30 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ok);heig
 /* stage: deck · centre · deck */
 .stage{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(330px,400px) minmax(0,1fr);grid-template-areas:"a m b"}
 @media(max-width:1060px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "m m"}}
-@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "m"}}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "a" "b"}}
+@media(max-width:700px){
+  .wrap{padding:10px 8px 24px}
+  header{margin-bottom:8px}
+  .win{padding:0 6px 8px}.bar{margin:0 -6px}
+  .ctr{grid-template-columns:14px minmax(0,1fr) 14px;gap:8px}
+  .vu{min-height:120px}
+  .curves{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .vid{height:200px;max-width:none}
+  .big{font-size:40px}
+  .btns{grid-template-columns:repeat(4,minmax(0,1fr))}.btns .tap{grid-column:1/-1}.btns .two{grid-column:span 2}
+  .fxgrid{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .fxb{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .mset{width:100%}
+  .addrow{justify-content:center}.addrow textarea{flex-basis:100%}
+  .addrow .k{flex:1 1 30%}
+  td.ops [data-find],th.du,td.du,td.n,th.n{display:none}
+  td input{width:56px}
+  .btabs{justify-content:center}.sform{flex-basis:100%}
+  .lib .qmark{top:40px}
+  .browser{grid-template-columns:minmax(0,1fr)}
+  .setcol{order:-1}
+  .foot{font-size:18px}
+}
 #deckA{grid-area:a;--c:var(--a)}#deckB{grid-area:b;--c:var(--b)}.center{grid-area:m}
 .vid{height:200px;width:100%;max-width:356px;margin:0 auto;background:#000;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
 .vid iframe{width:100%;height:100%;display:block}
@@ -143,6 +177,16 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ok);heig
 .ytcta.on{background:linear-gradient(#15301a,#071509);border-color:#9dffad #03270a #03270a #9dffad;box-shadow:0 0 12px #36ff5e44}
 .ytcta.on .yti{background:linear-gradient(#5bff7a,#0fb32f);box-shadow:0 0 10px #36ff5e}
 .ytcta.on .ytt small{color:#a6ffb6}
+.lib{position:relative}
+.qmark{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font:700 15px "Chakra Petch";color:#000;background:var(--gold);box-shadow:0 0 8px #d9bf6a88;flex:none}
+.qmark:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.lib .qmark{position:absolute;right:16px;top:44px}
+.pop{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:min(440px,calc(100vw - 24px));background:linear-gradient(#3b3b50,#20202c);border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);box-shadow:0 0 0 1px #000,0 18px 40px #000d;padding:14px 16px;text-align:center}
+.pop b{display:block;font:700 13px "Chakra Petch";letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.pop p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--ink)}
+.popbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ytcta.mini{width:auto;min-height:44px;padding:6px 12px}
+.ytcta.mini .yti{width:28px;height:20px}.ytcta.mini .yti::after{left:11px;top:5px;border-width:5px;border-left-width:8px}
 .lib h3{margin:6px 0 0;font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700;text-transform:uppercase}
 .lib ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
 .lib li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:3px;align-items:center;background:#000;border:1px solid #23232f;padding:2px 2px 2px 8px}
@@ -194,10 +238,20 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
 #blist tr{cursor:grab}
 .count{margin-left:auto;font:17px VT323;color:var(--ok);letter-spacing:0;text-shadow:0 0 6px #36ff5e88}
 .btabs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips[hidden]{display:none}
+#bsort{font-size:14px;padding:6px;min-height:44px}
+tr.arow td{cursor:pointer;color:var(--y)}
+tr.arow td small{color:#1f9e3a;margin-left:6px}
+tr.aback td{cursor:pointer;color:var(--b)}
+.chip{all:unset;cursor:pointer;font:19px/1 VT323;padding:7px 10px;color:var(--pl);background:#000;border:1px solid #2a5a34;border-radius:14px;min-height:20px}
+.chip small{color:#1f9e3a;margin-left:4px}
+.chip[aria-pressed=true]{color:#000;background:var(--ok);border-color:var(--ok)}
+.chip:focus-visible{outline:2px solid var(--y)}
 .sform{display:flex;gap:5px;flex:1 1 260px}
 .sform input{flex:1}
 .sform[hidden]{display:none}
-@media(max-width:600px){td.du,th.du,td.n,th.n{display:none}.big{font-size:42px}}
+
 #hidden{position:absolute;width:200px;height:200px;left:-9999px;top:0}
 .foot{margin:24px 0 0;text-align:center;font:20px VT323,monospace;color:var(--dim)}
 .foot a{color:var(--ok);text-shadow:0 0 6px #36ff5e66;text-decoration:none;border-bottom:1px dotted #36ff5e88}
@@ -209,7 +263,7 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
 <div class="wrap">
 <header>
   <div class="brand"><h1 class="logo">Autoblend</h1><span class="by" id="by">by j3d3</span></div>
-  <span class="tag">Two decks · auto crossfade · beat sync</span>
+  <span class="tag" id="tag">Don’t skip. Blend. Endtroducing the end of awkward silences…</span>
 </header>
 
 <section class="stage">
@@ -297,6 +351,7 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
   <aside class="win lib">
     <div class="bar"><b>Library</b><i class="g"></i></div>
     <button class="ytcta" id="connect"><span class="yti" aria-hidden="true"></span><span class="ytt"><b>Connect your YouTube</b><small>Your playlists &amp; likes</small></span></button>
+    <button class="qmark" id="ytq" aria-label="What does connecting YouTube do?" title="What does connecting do?">?</button>
     <p id="ytmsg"></p>
     <h3>j3d3’s crates · open to everyone</h3>
     <ul id="libCrates"></ul>
@@ -339,11 +394,17 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
     <div class="win" id="browse">
       <div class="bar"><b>Browse</b><i class="g"></i><span class="count" id="bcount"></span></div>
       <div class="btabs">
-        <button class="k on" id="tabPrev" aria-pressed="true">Preview</button>
+        <button class="k on" id="tabSug" aria-pressed="true">Suggested</button>
+        <button class="k" id="tabPrev" aria-pressed="false">Preview</button>
         <button class="k" id="tabSearch" aria-pressed="false">Search</button>
+        <button class="qmark" id="sq2" aria-label="How search works" title="How search works">?</button>
+        <button class="k" id="bview" aria-pressed="false" title="Group this list by artist">Artists</button>
+        <select id="bsort" aria-label="Sort this list"><option value="">Sort: as listed</option><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option><option value="bpm">BPM</option></select>
+        <button class="k" id="brand" title="Add 10 random tracks from this list to the end of the set list">+10 random</button>
         <form class="sform" id="sform" hidden><input id="sq" type="search" placeholder="Search YouTube for a track" aria-label="Search YouTube"><button class="k lit">Search</button></form>
       </div>
-      <p class="note" id="bmsg" style="text-align:left">Press ◉ on a playlist or crate in the Library to look inside it here without touching the live set list. Drag tracks up into the set list, or use + (end) and ↪ (play next).</p>
+      <div class="chips" id="schips"></div>
+      <p class="note" id="bmsg" style="text-align:left">Pick a list to browse. Drag tracks up into the set list, or use + (to the end) and ↪ (to play next). ◉ on any Library playlist or crate opens it here too.</p>
       <div class="tbl" id="btbl">
         <table>
           <thead><tr><th>Title</th><th style="width:70px">BPM</th><th style="width:50px">Key</th><th class="du" style="width:60px">Time</th><th style="width:70px"></th></tr></thead>
@@ -353,7 +414,11 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
     </div>
   </div>
 </section>
-<footer class="foot">🎮 More from j3d3: <a href="https://j3d3.itch.io" target="_blank" rel="noopener">j3d3.itch.io</a> · <a href="https://spawn.co/@j3d3/bloq" target="_blank" rel="noopener">Bloq</a></footer>
+<footer class="foot">🎮 More from j3d3: <a href="https://j3d3.itch.io" target="_blank" rel="noopener">j3d3.itch.io</a> · <a href="https://spawn.co/@j3d3/bloq" target="_blank" rel="noopener">BLOQ (Puzzle Arcade Game)</a></footer>
+<div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
+  <b id="popT"></b><p id="popB"></p>
+  <div class="popbtns"><button class="ytcta mini" id="popConn"><span class="yti" aria-hidden="true"></span><span class="ytt"><b>Connect YouTube</b></span></button><button class="k" id="popX">Close</button></div>
+</div>
 <div id="hidden"><div id="ytH"></div></div>
 </div>
 
@@ -697,15 +762,31 @@ const clientId = () => LS.get('clientId','') || BUILT_IN_CLIENT_ID;
 const tokOk = () => tok && Date.now()<tokExp;
 const ytmsg = h => $('ytmsg').innerHTML=h;
 const gsi=document.createElement('script'); gsi.src='https://accounts.google.com/gsi/client'; gsi.async=true; document.head.appendChild(gsi);
+/* plain-English help: what connecting does, who can use it, and what to do when it can't work */
+const HELP={
+  about:['Connect your YouTube',"Connecting lets Autoblend see your own YouTube playlists and likes, for loading into Autoblend. Search works without it. Everything else (the crates, Suggested lists, pasted links and all the mixing) works without it. Sign-in lasts about an hour; after that Autoblend renews it the next time you use Search or your playlists. Note: Autoblend's Google sign-in is still in testing, so it only works for accounts j3d3 has approved."],
+  search:['How search works',"Anyone can search YouTube here, no sign-in needed. Each person gets 10 searches a day (it tells you when 5 are left), so the shared YouTube allowance lasts for everyone. Suggested, the crates and pasted links are unlimited."],
+  denied:['This Google account isn’t approved yet',"Autoblend's YouTube sign-in is still in testing, so Google only lets in accounts j3d3 has added. Ask j3d3 to add your Google email. Meanwhile, Suggested, the crates and pasted links all work without signing in."],
+  five:['5 searches left today',"Each person gets 10 YouTube searches a day, to keep the shared YouTube allowance fair for everyone. You've got 5 left; they reset tomorrow. Suggested, the crates and pasted links are unlimited."],
+  none:['That’s your 10 searches for today',"Each person gets 10 YouTube searches a day so the shared allowance lasts for everyone. They reset tomorrow. Meanwhile Suggested, the crates and pasted YouTube links are unlimited."],
+  popup:['Allow the sign-in window',"Your browser blocked Google's sign-in window. Allow pop-ups for this site (usually an icon in the address bar), then press Connect again."]
+};
+function explain(k,withConnect=true){ const [t,b]=HELP[k]; $('popT').textContent=t; $('popB').textContent=b; $('popConn').hidden=!withConnect||k==='denied'; $('pop').hidden=false; $('popConn').focus?.() }
+function hidePop(){ $('pop').hidden=true }
+// renew a previous sign-in quietly when a YouTube feature is used (needs a click, which these always are)
+function needYT(then){ if (tokOk()) return true; S.afterConnect=then; if (LS.get('ytConnected',false)) connect(); else explain('about'); return false }
 function connect(){
   const cid=clientId();
   if (!cid){ $('setup').open=true; ytmsg('<span class="warn">YouTube sign-in isn’t set up for this site yet. It needs a Google client ID (see setup below).</span>'); return }
   if (!window.google?.accounts?.oauth2){ ytmsg('Google sign-in is still loading, try again in a second.'); return }
   if (!tokenClient || tokenClient.cid!==cid){
     tokenClient=google.accounts.oauth2.initTokenClient({client_id:cid, scope:'https://www.googleapis.com/auth/youtube.readonly',
-      callback:r=>{ if(r.error){ ytmsg('<span class="warn">Sign-in didn’t finish ('+esc(r.error)+').</span>'); return }
-        tok=r.access_token; tokExp=Date.now()+((r.expires_in|0)-60)*1000; LS.set('ytConnected',true); fetchMyPlaylists() },
-      error_callback:e=>ytmsg('<span class="warn">Sign-in window closed ('+esc(e.type)+').</span>')});
+      callback:r=>{ if(r.error){ if(/access_denied/.test(r.error)) explain('denied'); else ytmsg('<span class="warn">Sign-in didn’t finish ('+esc(r.error)+').</span>'); return }
+        hidePop();
+        tok=r.access_token; tokExp=Date.now()+((r.expires_in|0)-60)*1000; LS.set('ytConnected',true); connBtn(); fetchMyPlaylists();
+        if (S.pendingSearch){ const q=S.pendingSearch; S.pendingSearch=null; runSearch(q) }
+        if (S.afterConnect){ const f=S.afterConnect; S.afterConnect=null; f() } },
+      error_callback:e=>{ if(e.type==='popup_failed_to_open') explain('popup'); else ytmsg('<span class="warn">Sign-in window closed before finishing.</span>') }});
     tokenClient.cid=cid;
   }
   tokenClient.requestAccessToken({prompt: LS.get('ytConnected',false)?'':'consent'});
@@ -748,9 +829,7 @@ function renderLib(){
     ${src==='saved'?`<button class="k" data-forget="${esc(p.list)}" title="Remove from library" aria-label="Remove ${esc(p.title)}">✕</button>`:`<button class="k" data-append="${esc(p.list)}" data-src="${src}" title="Add to the end of the set list" aria-label="Add ${esc(p.title)} to the end">+</button>`}</li>`;
   $('libYT').innerHTML = ytLists.length ? ytLists.map(p=>li(p,'yt')).join('') : '<li class="empty">Press Connect your YouTube above to see your own playlists, private ones and likes included.</li>';
   $('libSaved').innerHTML = saved.length ? saved.map(p=>li(p,'saved')).join('') : '<li class="empty">Paste a playlist link in the set list and it’s kept here.</li>';
-  const cb=$('connect'), on=!!ytLists.length; cb.classList.toggle('on',on);
-  cb.querySelector('b').textContent = on ? 'YouTube connected' : 'Connect your YouTube';
-  cb.querySelector('small').textContent = on ? 'Press to refresh' : 'Your playlists & likes';
+  connBtn();
   const cr=crates();
   $('libCrates').innerHTML = cr.length ? cr.map(c=>`<li><span class="nm" title="${esc(c.title)}">${esc(c.title)}<small>${c.ids.length} tracks</small></span>
     <button class="k" data-peekc="${esc(c.id)}" title="Look inside without changing the set list" aria-label="Preview ${esc(c.title)}">◉</button>
@@ -758,10 +837,18 @@ function renderLib(){
     <button class="k" data-crate="${esc(c.id)}" data-mode="add" title="Add to the end of the set list" aria-label="Add ${esc(c.title)} to the end">+</button></li>`).join('')
     : '<li class="empty">Tracks sort themselves into BPM crates here once their BPMs are found.</li>';
 }
+function connBtn(){
+  const cb=$('connect'), on=!!tokOk(), was=!on&&ytLists.length; cb.classList.toggle('on',on);
+  cb.querySelector('b').textContent = on ? 'YouTube connected' : was ? 'Reconnect your YouTube' : 'Connect your YouTube';
+  cb.querySelector('small').textContent = on ? 'Press to refresh your playlists' : was ? 'Sign-in lasts an hour · press to renew' : 'Your playlists & likes';
+}
+setInterval(connBtn,20000);
 /* crates: every track this browser knows, grouped by genre tag and by BPM range */
 function crates(){
   const known=Object.entries(meta).filter(([id,m])=>/^[\w-]{11}$/.test(id)&&m.title), out=[], g={};
-  for (const [id,m] of known) if(m.genre && m.genre!=='skip' && m.genre!=='other') (g[m.genre]??=[]).push(id);
+  const lab={};
+  for (const [id,m] of known){ if(m.label) (lab[m.label]??=[]).push(id); if(m.genre && m.genre!=='skip' && m.genre!=='other') (g[m.genre]??=[]).push(id) }
+  for (const name of ['Colorize','EELF']) if (lab[name]) out.push({id:'l:'+name,title:name,ids:lab[name]});
   const all=known.filter(([,m])=>m.bpm), tagged=all.some(([,m])=>m.genre), dance=all.filter(([,m])=>tagged?(m.genre&&m.genre!=='other'&&m.genre!=='skip'):true);
   for (const name of Object.keys(g).sort()) out.push({id:'g:'+name,title:name,ids:g[name]});
   for (const [a,b,n] of [[0,117.9,'Under 118'],[118,120.9,'118–120'],[121,123.9,'121–123'],[124,126.9,'124–126'],[127,129.9,'127–129'],[130,999,'130 and up']]){
@@ -778,14 +865,18 @@ function loadIds(ids,mode,name){
 document.querySelector('.lib').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const pool=b.dataset.src==='yt'?ytLists:saved;
+  if (b.dataset.src==='yt' && !tokOk() && (b.dataset.load||b.dataset.append||b.dataset.peek)){ needYT(()=>b.click()); return }
   if (b.dataset.load){ const p=pool.find(x=>x.list===b.dataset.load); loadList(p.list,'replace',p.title) }
   if (b.dataset.append){ const p=pool.find(x=>x.list===b.dataset.append); loadList(p.list,'add',p.title) }
   if (b.dataset.crate){ const c=crates().find(x=>x.id===b.dataset.crate); if(c) loadIds(c.ids,b.dataset.mode,c.title); return }
   if (b.dataset.peek){ const p=pool.find(x=>x.list===b.dataset.peek); peekList(p.list,p.title); return }
-  if (b.dataset.peekc){ const c=crates().find(x=>x.id===b.dataset.peekc); if(c) showBrowse(c.ids.map(id=>({id})),c.title); return }
+  if (b.dataset.peekc){ const c=crates().find(x=>x.id===b.dataset.peekc); if(c){ setTab('prev'); showBrowse(c.ids.map(id=>({id})),c.title) } return }
   if (b.dataset.forget){ saved=saved.filter(x=>x.list!==b.dataset.forget); LS.set('library',saved); renderLib() }
 });
 $('connect').onclick=connect;
+$('ytq').onclick=()=>explain('about'); $('sq2').onclick=()=>explain('search');
+$('popConn').onclick=()=>connect(); $('popX').onclick=hidePop;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') hidePop() });
 
 /* ---------- browse: look inside other playlists and search YouTube while the set plays ---------- */
 let browseItems=[];
@@ -794,25 +885,74 @@ async function peekList(list,title){
   const vids=await getListVideos(list); for (const v of vids){ const m=M(v.id); if(v.title&&!m.title) m.title=v.title; if(v.dur) m.dur=v.dur; if(v.ch&&!m.ch) m.ch=v.ch }
   saveMeta(); showBrowse(vids,title);
 }
+const artistOf=id=>{ const m=M(id); if(m.artist) return m.artist; const t=(m.title||'').split(/\s+[-–—]\s+/); return (t.length>1?t[0]:(m.ch||'').replace(/\s*-\s*Topic$|VEVO$/i,'')).replace(/\s+(feat\.?|ft\.?|&|x|,).*$/i,'').trim()||'Unknown' };
+let bView='tracks', bArtist=null;
 function showBrowse(items,title){
-  browseItems=items.map(x=>x.id); browseItems.forEach(id=>fetchTitle(id));
+  browseItems=items.map(x=>x.id); bArtist=null; browseItems.slice(0,60).forEach(id=>fetchTitle(id));
   $('bcount').textContent=`${title} · ${items.length}`; $('bmsg').textContent=items.length?'Drag a track up into the set list, or press + (to the end) or ↪ (to play next).':'Nothing found.';
   renderBrowse();
 }
 function renderBrowse(){
-  $('blist').innerHTML=browseItems.map((id,i)=>{ const m=M(id), t=m.title||id;
-    return `<tr draggable="true" data-bid="${esc(id)}"><td class="tt" title="${esc(t)}">${esc(t)}</td><td>${m.bpm?(+m.bpm).toFixed(1):''}</td><td class="ky">${m.key||''}</td><td class="du">${m.dur?fmt(m.dur):''}</td>
-      <td class="ops"><button data-badd="${esc(id)}" title="Add to the end of the set list" aria-label="Add ${esc(t)} to the end">+</button><button data-bnext="${esc(id)}" title="Play next" aria-label="Play ${esc(t)} next">↪</button></td></tr>` }).join('');
+  const ops=(t,id)=>`<td class="ops"><button data-badd="${esc(id)}" title="Add to the end of the set list" aria-label="Add ${esc(t)} to the end">+</button><button data-bnext="${esc(id)}" title="Play next" aria-label="Play ${esc(t)} next">↪</button></td>`;
+  if (bView==='artists' && !bArtist){
+    const g={}; for (const id of browseItems) (g[artistOf(id)]??=[]).push(id);
+    $('blist').innerHTML=Object.keys(g).sort((a,b)=>a.localeCompare(b)).map(a=>`<tr class="arow" data-artist="${esc(a)}"><td class="tt" colspan="4">${esc(a)}<small>${g[a].length} tracks</small></td><td class="ops"><button data-aadd="${esc(a)}" title="Add all of ${esc(a)} to the set list" aria-label="Add all of ${esc(a)}">+all</button></td></tr>`).join('');
+    return }
+  let list=bArtist?browseItems.filter(id=>artistOf(id)===bArtist):browseItems.slice();
+  const so=$('bsort').value;
+  if (so==='artist') list.sort((a,b)=>artistOf(a).localeCompare(artistOf(b))||(M(a).title||'').localeCompare(M(b).title||''));
+  if (so==='title') list.sort((a,b)=>(M(a).title||'').localeCompare(M(b).title||''));
+  if (so==='bpm') list.sort((a,b)=>(M(a).bpm||999)-(M(b).bpm||999));
+  $('blist').innerHTML=(bArtist?`<tr class="aback" data-back="1"><td colspan="5">◀ All artists · ${esc(bArtist)}</td></tr>`:'')+list.map((id,i)=>{ const m=M(id), t=m.title||id;
+    return `<tr draggable="true" data-bid="${esc(id)}"><td class="tt" title="${esc(t)}">${esc(t)}</td><td>${m.bpm?(+m.bpm).toFixed(1):''}</td><td class="ky">${m.key||''}</td><td class="du">${m.dur?fmt(m.dur):''}</td>${ops(t,id)}</tr>` }).join('');
 }
-function setTab(t){ $('tabPrev').classList.toggle('on',t==='prev'); $('tabSearch').classList.toggle('on',t==='search'); $('tabPrev').setAttribute('aria-pressed',t==='prev'); $('tabSearch').setAttribute('aria-pressed',t==='search'); $('sform').hidden=t!=='search'; if(t==='search') $('sq').focus() }
-$('tabPrev').onclick=()=>setTab('prev'); $('tabSearch').onclick=()=>setTab('search');
-$('sform').onsubmit=async e=>{ e.preventDefault(); const q=$('sq').value.trim(); if(!q) return;
-  if (!tokOk()){ $('bmsg').innerHTML='Search uses your YouTube connection: press <b>Connect YouTube</b> in the Library first.'; return }
-  $('bmsg').textContent='Searching…';
-  try{ const j=await api('search',{part:'snippet',q,type:'video',videoEmbeddable:'true',maxResults:20});
-    const items=(j.items||[]).map(x=>{ const id=x.id.videoId, m=M(id); const tt=x.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'); if(!m.title) m.title=tt; if(!m.ch) m.ch=x.snippet.channelTitle; return {id} });
-    saveMeta(); showBrowse(items,`Search: ${q}`); items.slice(0,8).forEach(x=>findBPM(x.id)) }
-  catch(err){ $('bmsg').textContent=err.message==='auth'?'Your YouTube connection timed out: press Connect YouTube again.':'YouTube said: '+err.message } };
+function setTab(t){
+  for (const [id,k] of [['tabSug','sug'],['tabPrev','prev'],['tabSearch','search']]){ $(id).classList.toggle('on',t===k); $(id).setAttribute('aria-pressed',t===k) }
+  $('sform').hidden=t!=='search'; $('schips').hidden=t!=='sug'; if(t==='search') $('sq').focus(); if(t==='sug') loadSuggested() }
+$('tabSug').onclick=()=>setTab('sug'); $('tabPrev').onclick=()=>setTab('prev'); $('tabSearch').onclick=()=>setTab('search');
+/* suggested: a ready-made catalogue (suggested.json) of label picks, heroes and big hits */
+let SUG=null;
+async function loadSuggested(){
+  if (SUG) return; SUG=[];
+  try{ SUG=await fetch('suggested.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return r.json() }) }catch{ SUG=null; $('tabSug').hidden=true; setTab('prev'); return }
+  for (const c of SUG) for (const [id,t,ch,ar] of c.tracks){ const m=M(id); if(!m.title) m.title=t; if(!m.ch&&ch) m.ch=ch; if(ar) m.artist=ar }
+  saveMeta();
+  $('schips').innerHTML=SUG.map((c,i)=>`<button class="chip" data-sug="${i}" aria-pressed="false">${esc(c.name)}<small>${c.tracks.length}</small></button>`).join('');
+  pickSug(0);
+}
+function pickSug(i){ const c=SUG[i]; if(!c) return; for (const b of $('schips').children) b.setAttribute('aria-pressed',b.dataset.sug==i);
+  showBrowse(c.tracks.map(([id])=>({id})),c.name); c.tracks.slice(0,6).forEach(([id])=>findBPM(id)) }
+$('schips').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(b) pickSug(+b.dataset.sug) });
+$('brand').onclick=()=>{ if(!browseItems.length) return; const pool=browseItems.slice();
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const pick=pool.slice(0,10); pick.forEach(id=>queue.push(mkE(id))); afterQueueChange(); pick.forEach(id=>findBPM(id)); addmsg(`Added 10 random tracks from ${esc($('bcount').textContent)}.`) };
+/* 10 searches per person per day, counted in this browser */
+const SEARCH_CAP=10, today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() };
+const searchesLeft=()=>{ const c=LS.get('searches',{}); return c.day===today()?Math.max(0,SEARCH_CAP-c.n):SEARCH_CAP };
+function useSearch(){ const c=LS.get('searches',{}); const n=(c.day===today()?c.n:0)+1; LS.set('searches',{day:today(),n}); showLeft(); if(SEARCH_CAP-n===5) explain('five',false) }
+function showLeft(){ $('sq').placeholder=`Search YouTube · ${searchesLeft()} of ${SEARCH_CAP} searches left today` }
+showLeft();
+$('sform').onsubmit=e=>{ e.preventDefault(); const q=$('sq').value.trim(); if(!q) return;
+  if (!searchesLeft()){ explain('none',false); return }
+  runSearch(q) };
+// searches go through Autoblend's own middleman, which holds the YouTube key privately and allows 10 a day each
+const SEARCH_URL='https://autoblend-search.j3d3.workers.dev/';
+async function runSearch(q){
+  setTab('search'); $('bmsg').textContent='Searching…';
+  try{ const r=await fetch(SEARCH_URL+'?q='+encodeURIComponent(q)); const j=await r.json().catch(()=>({}));
+    if (r.status===429){ LS.set('searches',{day:today(),n:SEARCH_CAP}); showLeft(); explain('none',false); $('bmsg').textContent='No searches left today.'; return }
+    if (!r.ok) throw new Error(j.error||('error '+r.status));
+    const un=s=>s.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+    const items=(j.items||[]).map(x=>{ const m=M(x.id); if(!m.title) m.title=un(x.t); if(!m.ch) m.ch=x.c; return {id:x.id} });
+    saveMeta(); LS.set('searches',{day:today(),n:SEARCH_CAP-(j.left??searchesLeft()-1)}); showLeft(); if(j.left===5) explain('five',false);
+    showBrowse(items,`Search: ${q}`); items.slice(0,8).forEach(x=>findBPM(x.id)) }
+  catch(err){ $('bmsg').textContent='Search isn’t answering right now ('+err.message+'). Suggested and pasted links still work.' } }
+$('bview').onclick=()=>{ bView=bView==='artists'?'tracks':'artists'; bArtist=null; $('bview').setAttribute('aria-pressed',bView==='artists'); $('bview').classList.toggle('on',bView==='artists'); renderBrowse() };
+$('bsort').onchange=renderBrowse;
+$('blist').addEventListener('click',e=>{
+  const aa=e.target.closest('[data-aadd]'); if(aa){ const ids=browseItems.filter(id=>artistOf(id)===aa.dataset.aadd); ids.forEach(id=>queue.push(mkE(id))); afterQueueChange(); ids.slice(0,4).forEach(id=>findBPM(id)); addmsg(`Added ${ids.length} tracks by ${esc(aa.dataset.aadd)}.`); return }
+  const ar=e.target.closest('tr[data-artist]'); if(ar){ bArtist=ar.dataset.artist; renderBrowse(); browseItems.filter(id=>artistOf(id)===bArtist).slice(0,6).forEach(id=>findBPM(id)); return }
+  if (e.target.closest('tr[data-back]')){ bArtist=null; renderBrowse(); return } });
 $('blist').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
   if (b.dataset.badd){ queue.push(mkE(b.dataset.badd)); afterQueueChange(); findBPM(b.dataset.badd) }
   if (b.dataset.bnext){ const en=mkE(b.dataset.bnext); queue.splice(S.phase==='idle'?0:locked(),0,en); afterQueueChange(); findBPM(b.dataset.bnext) } });
@@ -1394,13 +1534,17 @@ function applySet(str){
     entries.push(mkE(id)) }
   saveMeta(); return entries;
 }
+setTimeout(()=>setTab('sug'),800);
+// iPhone and iPad don't let web pages set YouTube's volume, so fades can't be heard there: say so up front
+if (!/Android/i.test(navigator.userAgent) && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1 && !matchMedia('(pointer:fine)').matches)))
+  $('rateNote').innerHTML='<span class="warn">On iPhone and iPad, Apple doesn’t let web pages change YouTube’s volume, so crossfades won’t be heard and tracks will cut instead. Browsing, crates and set lists all work; for proper mixing use a laptop or an Android phone.</span>';
 function whenYT(fn){ if(window.YT?.Player && D.A.ready) fn(); else setTimeout(()=>whenYT(fn),300) }
 /* library.json ships with the site: genre crates, measured BPMs and keys, and the starter set.
    It only fills gaps: anything this browser already knows (taps, typed BPMs) wins. */
 const libReady=fetch('library.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(L=>{
   if (!L) return null;
   for (const [id,x] of Object.entries(L.tracks||{})){ const m=M(id);
-    if (x.t && !m.title) m.title=x.t; if (x.c && !m.ch) m.ch=x.c; if (x.g && !m.genre) m.genre=x.g; if (x.l && !m.label) m.label=x.l;
+    if (x.t && !m.title) m.title=x.t; if (x.c && !m.ch) m.ch=x.c; if (x.g) m.genre=x.g; if (x.l) m.label=x.l;
     if (x.b && !m.bpm){ m.bpm=x.b; m.bpmSrc='library' } if (x.k && !m.key) m.key=x.k; if (x.d && !m.dur) m.dur=x.d }
   saveMeta(); renderLib(); renderQueue(); return L;
 });
@@ -1414,6 +1558,9 @@ const libReady=fetch('library.json',{cache:'no-cache'}).then(r=>r.ok?r.json():nu
   if (shared||list) history.replaceState(null,'',location.pathname);
 })();
 
+// after 30 s the tagline bows out, the logo swishes to centre and a sparkle wave passes over the page
+setTimeout(()=>{ document.querySelector('header').classList.add('settle');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(()=>{ const sp=document.createElement('div'); sp.className='sparkle'; sp.setAttribute('aria-hidden','true'); document.body.appendChild(sp); setTimeout(()=>sp.remove(),3600) },2600) },30000);
 (function pulse(){ setTimeout(()=>{ const b=$('by'); b.classList.add('pulse'); setTimeout(()=>b.classList.remove('pulse'),2700); pulse() },(17+Math.random()*40)*1000) })();
 
 /* a worker-driven clock keeps fades smooth even when the tab is in the background */
