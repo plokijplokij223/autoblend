@@ -476,6 +476,16 @@ async function candidates(want){
   }
   return out.map(c=>({...c,score:matchScore(want,c.artist,c.title)})).filter(c=>c.score>0&&c.preview).sort((a,b)=>b.score-a.score);
 }
+// last resort: search the whole video title and accept a song whose title and artist both appear in it
+async function looseCandidates(id){
+  const m=M(id), raw=(m.title||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\b(official|music|video|audio|lyrics?|visuali[sz]er|hd|hq|4k)\b/gi,' ').replace(/\s+/g,' ').trim();
+  const have=new Set(words(raw+' '+(m.ch||''))), out=[];
+  try{ const d=await jsonp('https://api.deezer.com/search?limit=10&q='+encodeURIComponent(raw));
+    for (const x of d.data||[]){ const tw=words(x.title), aw=words(x.artist?.name);
+      const t=tw.length?tw.filter(w=>have.has(w)).length/tw.length:0;
+      if (t>=.8 && aw.some(w=>have.has(w)) && x.preview) out.push({src:'Deezer',artist:x.artist.name,title:x.title,preview:x.preview,score:1+t}) } }catch{}
+  return out;
+}
 let actx=null;
 async function analyse(url){
   const buf=await fetch(url).then(r=>{ if(!r.ok) throw new Error('preview '+r.status); return r.arrayBuffer() });
@@ -530,6 +540,7 @@ async function lookupOne(id){
   const m=M(id); if(!m.title){ await new Promise(r=>setTimeout(r,1500)); if(!m.title) return }
   const want=parseSong(id); let cs=await candidates(want);
   if (!cs.length && want.fromCh){ want.artist=''; cs=await candidates(want) }   // the channel was a label, not the artist
+  if (!cs.length) cs=await looseCandidates(id);
   // measure the best few matches (different previews catch different parts of the song) and let them vote
   const res=[];
   for (const c of cs.filter(c=>c.score>=cs[0].score-.6).slice(0,3)){
@@ -718,7 +729,7 @@ $('clear').onclick=()=>{ queue = S.phase==='idle' ? [] : queue.filter(e=>e.k===S
 
 /* ---------- transport ---------- */
 function loadOn(k, e, playNow){
-  const d=D[k]; d.buffering=false; d.pre=false; d.qk=e?.k||null;
+  const d=D[k]; d.buffering=false; d.pre=false; d.glide=null; d.qk=e?.k||null;
   if (!e){ d.vid=null; d.p.stopVideo(); setVol(k,0); return }
   d.vid=e.id; d.rate=1; d.lastRate=1; d.p.setPlaybackRate(1);
   if (playNow){ d.p.loadVideoById({videoId:d.vid,startSeconds:startPos(d.vid)}); setVol(k,100) }
@@ -735,6 +746,16 @@ function setVol(k,v){ v=Math.round(Math.max(0,Math.min(100,v))); const d=D[k]; i
 function setRate(k,r,force){ const d=D[k], Q=S.Q||0, t=performance.now();
   const q = Q ? Math.max(.75,Math.min(1.25,Math.round(r/Q)*Q)) : 1;
   if (Math.abs(q-d.lastRate)>.001 && (force || t-(d.lastSet||0)>150)){ d.p.setPlaybackRate(+q.toFixed(2)); d.lastRate=q; d.rate=q; d.lastSet=t } }
+function pwm(k,target){
+  const d=D[k], Q=S.Q||0; if(!Q){ setRate(k,1); return }
+  const tn=performance.now(); let dt=d.pt?(tn-d.pt)/1000:0; if(dt>.5) dt=.05; d.pt=tn;
+  const lo=Math.floor(target/Q+1e-9)*Q, hi=lo+Q;
+  if (Math.abs(target-lo)<1e-6){ d.acc=0; setRate(k,lo); return }
+  d.acc=Math.max(-.05,Math.min(.05,(d.acc||0)+(target-d.rate)*dt));   // seconds ahead (-) or behind (+)
+  let want = d.rate>lo+1e-6 && d.rate<hi+1e-6 ? hi : lo;
+  if (d.acc>.012) want=hi; else if (d.acc<-.012) want=lo;      // only switch once ~12ms has built up
+  setRate(k,want);
+}
 function play(){
   if (!D.A.ready||!D.B.ready) return;
   if (S.phase==='idle'){
@@ -776,7 +797,7 @@ function beginMix(){
     pos = gi.anchor + (n+ph)*spb + .15*rate;   // the player takes a moment to start
   }
   setRate(to,rate,true); di.p.seekTo(pos,true); setVol(to,0); di.p.playVideo();
-  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,ctl,avg,acc:0,last:0,qk:e.k,outBase:D[from].vol||100};
+  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,rate,ro:pl.ro,ctl,avg,qk:e.k,outBase:D[from].vol||100};
   S.phase='mixing'; status(`Mixing into ${to}${ctl?' · beat lock':avg?' · tempo match':go&&gi&&set.sync?' · on the beat':''}`); renderQueue();
 }
 /* crossfade shapes: each gives [outgoing, incoming] gain for progress p from 0 to 1 */
@@ -812,26 +833,33 @@ function plan(from,nextId){
   if (!m.bpm || !n.bpm) return {rate:1,mode:'none',a:m.bpm,b:n.bpm};
   let r=m.bpm/n.bpm; for (const f of [2,.5]) if (Math.abs(m.bpm/(n.bpm*f)-1)<Math.abs(r-1)) r=m.bpm/(n.bpm*f);   // a track at half or double speed
   const pct=(r-1)*100, ok=set.sync && S.Q!==0 && Math.abs(pct)<=set.max;
-  return {rate: ok&&S.Q?r:1, pct, a:m.bpm, b:n.bpm, mode: !ok?'far': go&&gi?'phase':'tempo', grids:!!(go&&gi)};
+  const ri=Math.sqrt(r), use=ok&&S.Q;   // meet in the middle: each track moves half the gap
+  return {rate: use?r:1, ro: use?1/ri:1, ri: use?ri:1, pct, a:m.bpm, b:n.bpm, mode: !ok?'far': go&&gi?'phase':'tempo', grids:!!(go&&gi)};
 }
 function showPlan(pl){
   let h='&nbsp;';
   if (pl){ const f=v=>v?(+v).toFixed(1):'?';
     h = pl.mode==='none' ? `${f(pl.a)} → ${f(pl.b)} bpm · no tempo match` :
-        `${f(pl.a)} → ${f(pl.b)} · ${pl.pct>=0?'+':''}${pl.pct.toFixed(1)}% · ${pl.mode==='phase'?'beat lock':pl.mode==='tempo'?'tempo match (tap B to lock beats)':Math.abs(pl.pct)>set.max?'too far apart':'sync off'}`; }
+        pl.mode==='phase'||pl.mode==='tempo' ? (()=>{ const sg=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
+          return `${f(pl.a)} → ${f(pl.b)} · meet at ${(pl.a*pl.ro).toFixed(1)} (old ${sg((pl.ro-1)*100)}, new ${sg((pl.ri-1)*100)}) · ${pl.mode==='phase'?'beat lock':'tempo match, tap new track to lock beats'}` })() :
+        `${f(pl.a)} → ${f(pl.b)} · ${pl.pct>=0?'+':''}${pl.pct.toFixed(1)}% · ${Math.abs(pl.pct)>set.max?'too far apart to match':'sync off'}`; }
   if ($('plan').innerHTML!==h) $('plan').innerHTML=h;
 }
 function finishMix(){
-  const {from,to,qk}=S.mix; D[from].p.pauseVideo(); setVol(from,0); setVol(to,100);
+  const {from,to,qk}=S.mix, endRate=(S.mix.ctl||S.mix.avg)?S.mix.ideal:1; D[from].p.pauseVideo(); setVol(from,0); setVol(to,100);
   S.active=to; S.cur=qk; S.mix=null; S.phase='playing';
-  setRate(to,1,true); setRate(from,1,true);
+  setRate(from,1,true);
+  if (Math.abs(endRate-1)>.001) D[to].glide={from:endRate,at:performance.now(),len:20000}; else setRate(to,1,true);
   prepareNext(); renderQueue();
 }
 function tick(){
   if (S.phase!=='idle' && !S.paused){
     const a=S.active, d=D[a];
     if (S.phase==='playing'){
-      setRate(a, 1+d.nudge);
+      if (d.glide){ const q=ss((performance.now()-d.glide.at)/d.glide.len), tgt=d.glide.from+(1-d.glide.from)*q;
+        if (d.nudge) setRate(a,tgt+d.nudge); else pwm(a,tgt);
+        if (q>=1){ d.glide=null; setRate(a,1,true) } }
+      else setRate(a, 1+d.nudge);
       const dur=d.p.getDuration?.()||0, t=now(a), m=M(d.vid||'');
       if (dur>0 && d.state===1){
         const end = m.out && m.out<dur ? m.out : dur;
@@ -852,12 +880,13 @@ function tick(){
       const [vo,vi]=curve(p); setVol(x.from,vo*x.outBase/100); setVol(x.to,vi);
       // keep the kicks together: YouTube may only offer coarse speeds, so pick between the two
       // nearest to the ideal one depending on whether the new track is ahead or behind
-      let r=x.ideal;
-      if (x.avg && x.start){   // tempos matched on average: alternate the two nearest speeds so they balance out
-        const Q=S.Q, tn=performance.now(), dt=x.last?(tn-x.last)/1000:0; x.last=tn; x.acc+=(x.ideal-di.rate)*dt;
-        const lo=Math.floor(x.ideal/Q+1e-9)*Q, hi=lo+Q; r = Math.abs(x.ideal-lo)<1e-6 ? lo : (x.acc>0?hi:lo);
-      }
+      // meet in the middle: the old track glides half the tempo gap over the first 60% of the fade
+      // and the new one follows it, so neither track moves far and nothing changes suddenly
+      const g=x.start?ss(p/.6):0, outT=1+(x.ro-1)*g; x.ideal=x.rate*outT;
+      let r=x.ideal, locked=false;
       if (x.ctl && x.start){
+        // keep the kicks together: YouTube may only offer coarse speeds, so pick between the two
+        // nearest to the ideal one depending on whether the new track is ahead or behind
         const bo=beatPos(x.from), bi=beatPos(x.to);
         if (bo!=null && bi!=null){ let e=(bi-bo)%1; if(e>.5)e-=1; if(e<-.5)e+=1; x.err=e;
           const Q=S.Q, eps=.012, onGrid=Math.abs(x.ideal/Q-Math.round(x.ideal/Q))<1e-6;
@@ -866,9 +895,11 @@ function tick(){
           else if (onGrid && Math.abs(e)<eps/2) x.side=x.ideal;
           else if (x.side==null) x.side = x.ideal-lo<hi-x.ideal?lo:hi;
           if (Math.abs(e)>.1) x.side = e>0 ? lo-Q : hi+Q;
-          r=x.side; }
+          r=x.side; locked=true }
       }
-      setRate(x.to, r+di.nudge); setRate(x.from, 1+dO.nudge);
+      const moving = x.ctl||x.avg;
+      if (dO.nudge) setRate(x.from, outT+dO.nudge); else if (moving) pwm(x.from,outT); else setRate(x.from,1);
+      if (di.nudge) setRate(x.to, r+di.nudge); else if (locked) setRate(x.to,r); else if (moving) pwm(x.to,x.ideal); else setRate(x.to,1);
       if (p>=1) finishMix();
     }
   }
