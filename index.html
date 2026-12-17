@@ -83,6 +83,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;background:linear-gra
 .cmain{display:flex;flex-direction:column;gap:7px;text-align:center}
 .vu{position:relative;background:#05070a;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);min-height:150px}
 .vu i{position:absolute;left:3px;right:3px;bottom:3px;height:0;background:linear-gradient(to top,#18d23e,#c6ff2a 60%,#ffd21e 80%,#ff4a1e);-webkit-mask:repeating-linear-gradient(to top,#000 0 4px,transparent 4px 6px),linear-gradient(90deg,#000 0 42%,transparent 42% 58%,#000 58%);-webkit-mask-composite:source-in;mask:repeating-linear-gradient(to top,#000 0 4px,transparent 4px 6px)}
+.vu b{position:absolute;left:3px;right:3px;height:2px;bottom:calc(3px + (100% - 8px) * var(--v,0));background:#f2f5ff;box-shadow:0 0 5px #fff,0 0 9px var(--c);opacity:0;transition:opacity .6s}
+.vu.play b{opacity:.9;animation:vcap 1.8s ease-in-out infinite}
+.vu s{position:absolute;left:3px;right:3px;height:10px;bottom:calc(3px + (100% - 4px) * var(--v,0) - 10px);background:linear-gradient(to top,transparent,#fff8);-webkit-mask:repeating-linear-gradient(to top,#000 0 4px,transparent 4px 6px);mask:repeating-linear-gradient(to top,#000 0 4px,transparent 4px 6px);opacity:0;transition:opacity .6s}
+.vu.play s{animation:vglint 1.1s ease-in-out infinite alternate}
+@keyframes vcap{0%,100%{transform:translateY(0)}35%{transform:translateY(5px)}60%{transform:translateY(2px)}}
+@keyframes vglint{from{opacity:.05}to{opacity:.55}}
 .vu::after{content:attr(data-l);position:absolute;top:-3px;left:0;right:0;text-align:center;font:22px var(--pix);color:var(--c);text-shadow:0 0 6px var(--c);transform:translateY(-100%)}
 .play{font-size:26px;min-height:54px;letter-spacing:.18em}
 .play.lit{color:#141722;background:linear-gradient(#e8ebf5,#a8aec4);box-shadow:none;border-color:#fff #3a3f52 #3a3f52 #fff}
@@ -246,7 +252,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
   td input{width:54px}
   .addrow .k{flex:1 1 30%}.plabel{flex-basis:100%;text-align:center}
 }
-@media(prefers-reduced-motion:reduce){.marq span.run,.fx.on,.fx.on::after,.by.pulse{animation:none}.xt i{transition:none}}
+@media(prefers-reduced-motion:reduce){.marq span.run,.fx.on,.fx.on::after,.by.pulse,.vu.play b,.vu.play s{animation:none}.xt i{transition:none}}
 </style>
 </head>
 <body>
@@ -285,7 +291,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
   <div class="win center">
     <div class="bar"><i class="g"></i><b>Mixer</b><i class="g"></i></div>
     <div class="ctr">
-      <div class="vu" id="vuA" data-l="A" style="--c:var(--a)"><i></i></div>
+      <div class="vu" id="vuA" data-l="A" style="--c:var(--a)"><i></i><s></s><b></b></div>
       <div class="cmain">
         <button class="k play" id="play">▶ Play</button>
         <div class="two"><button class="k" id="mixnow" title="Start the crossfade now">Mix now</button><button class="k" id="skip" title="Cut straight to the next track">Skip ▶▶</button></div>
@@ -293,7 +299,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
         <div class="lcd" id="plan">&nbsp;</div>
         <div class="xf" aria-label="Crossfader position"><span>A</span><div class="xt"><i id="fader"></i></div><span>B</span></div>
       </div>
-      <div class="vu" id="vuB" data-l="B" style="--c:var(--b)"><i></i></div>
+      <div class="vu" id="vuB" data-l="B" style="--c:var(--b)"><i></i><s></s><b></b></div>
     </div>
     <div class="sub-win">
       <div class="bar small"><i class="g"></i><b>Crossfade curve · <output id="curveV"></output></b><i class="g"></i></div>
@@ -391,14 +397,14 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
     <div class="win" id="browse">
       <div class="bar"><i class="g"></i><b>Media browser</b><i class="g"></i><span class="count" id="bcount"></span></div>
       <div class="btabs">
+        <select id="bsort" aria-label="Sort this list"><option value="">Sort: as listed</option><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option><option value="bpm">BPM</option></select>
         <button class="k on" id="tabSug" aria-pressed="true">Suggested</button>
         <button class="k" id="tabPrev" aria-pressed="false">Preview</button>
         <button class="k" id="tabSearch" aria-pressed="false">Search</button>
         <button class="qmark" id="sq2" aria-label="How search works" title="How search works">?</button>
         <span class="bgroup" id="bgroup" hidden role="group" aria-label="Group by"><button class="k on" data-g="artist" aria-pressed="true">Artist</button><button class="k" data-g="year" aria-pressed="false">Year</button><button class="k" data-g="label" aria-pressed="false">Label</button><button class="k" data-g="" aria-pressed="false">All</button></span>
-        <select id="bsort" aria-label="Sort this list"><option value="">Sort: as listed</option><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option><option value="bpm">BPM</option></select>
         <button class="k" id="bshuf" title="Mix up the order of this list">⤨ Shuffle</button>
-        <button class="k" id="brand" title="Add 10 random tracks from this list to the end of the set list">+10 random</button>
+        <button class="k" id="ball" title="Add every track in this list to the end of the set list">+ Add all</button>
         <form class="sform" id="sform" hidden><span class="smode" role="radiogroup" aria-label="Search where"><button type="button" class="k on" id="smLib" role="radio" aria-checked="true" title="Search every track already in Autoblend: free and instant">▤ Library</button><button type="button" class="k yt" id="smYt" role="radio" aria-checked="false" title="Search all of YouTube: 10 a day"><i class="ytlogo" aria-hidden="true"></i>YouTube</button></span><input id="sq" type="search" aria-label="Search"><button class="k lit" id="sgo">Search</button></form>
       </div>
       <div class="tiles big" id="schips"></div>
@@ -928,9 +934,9 @@ function pickSug(i){ const c=SUG[i]; if(!c) return; for (const b of $('schips').
   showBrowse(c.tracks.map(([id])=>({id})),c.name); c.tracks.slice(0,6).forEach(([id])=>findBPM(id)) }
 $('schips').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(b) pickSug(+b.dataset.sug) });
 $('bshuf').onclick=()=>{ if(!browseItems.length) return; const a=browseItems; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} $('bsort').value=''; a.slice(0,60).forEach(id=>fetchTitle(id)); renderBrowse() };
-$('brand').onclick=()=>{ if(!browseItems.length) return; const pool=browseItems.slice();
-  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const pick=pool.slice(0,10); pick.forEach(id=>queue.push(mkE(id))); afterQueueChange(); pick.forEach(id=>findBPM(id)); addmsg(`Added 10 random tracks from ${esc($('bcount').textContent)}.`) };
+$('ball').onclick=()=>{ const gk=groupKey(); const ids=bArtist&&gk?browseItems.filter(id=>gk(id)===bArtist):browseItems.slice(); if(!ids.length) return;
+  const so=$('bsort').value; if(so==='artist') ids.sort((a,b)=>artistOf(a).localeCompare(artistOf(b))); if(so==='title') ids.sort((a,b)=>(M(a).title||'').localeCompare(M(b).title||'')); if(so==='bpm') ids.sort((a,b)=>(M(a).bpm||999)-(M(b).bpm||999));
+  ids.forEach(id=>queue.push(mkE(id))); afterQueueChange(); ids.slice(0,12).forEach(id=>findBPM(id)); addmsg(`Added ${ids.length} track${ids.length>1?'s':''} from ${esc($('bcount').textContent.replace(/ · \d+$/,''))}.`) };
 /* 10 searches per person per day, counted in this browser */
 const SEARCH_CAP=10, today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() };
 const searchesLeft=()=>{ const c=LS.get('searches',{}); return c.day===today()?Math.max(0,SEARCH_CAP-c.n):SEARCH_CAP };
@@ -1314,7 +1320,8 @@ function showDecks(){
     if (g && d.state===1){ const bp=(t-g.anchor)*g.bpm/60, b=Math.floor(bp), on=((b%4)+4)%4, fr=bp-b;
       for (let i=0;i<4;i++) leds[i].style.opacity = i===on ? (1-fr*.7).toFixed(2) : .12 }
     else for (const l of leds) l.style.opacity=.12;
-    $('vu'+k).firstChild.style.height = `calc((100% - 4px) * ${d.vol/100})`;
+    const vu=$('vu'+k); vu.firstChild.style.height = `calc((100% - 4px) * ${d.vol/100})`; vu.style.setProperty('--v',(d.vol/100).toFixed(3));
+    const pl=d.state===1&&d.vol>2&&!S.paused; if(vu.classList.contains('play')!==pl) vu.classList.toggle('play',pl);
     const live = k===S.active&&S.phase!=='idle', inc = S.mix?.to===k;
     $('st'+k).textContent = !d.vid?'empty': inc?'mixing in': live?(S.paused?'paused':S.mix?'mixing out':'live'):'cued';
   }
