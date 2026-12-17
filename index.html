@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autoblend</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Monoton&family=VT323&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Yellowtail&family=VT323&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07050f;--c1:#2c2842;--c2:#15121f;--hi:#5a5380;--lo:#030207;--lcd:#020407;--a:#ff2bd6;--b:#19f0ff;--ok:#b6ff2e;--y:#ffe600;--ink:#ece9ff;--dim:#9a93c4;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -18,6 +18,12 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-bottom
 .logo{font:400 clamp(30px,5vw,46px)/1 Monoton,sans-serif;margin:0;color:#fff;letter-spacing:.04em;
   text-shadow:0 0 4px #fff,0 0 12px var(--a),0 0 28px var(--a),0 0 48px #ff2bd688}
 .tag{font:22px/1 VT323,monospace;color:var(--b);text-shadow:0 0 8px var(--b)}
+.brand{display:flex;align-items:flex-end;gap:10px}
+.by{font:400 clamp(20px,2.6vw,28px)/1 Yellowtail,cursive;color:#ffd6f5;transform:rotate(-6deg) translateY(-4px);
+  text-shadow:0 0 3px #fff,0 0 10px var(--a),0 0 22px var(--a)}
+.foot{margin:26px 0 0;text-align:center;font:20px VT323,monospace;color:var(--dim)}
+.foot a{color:var(--b);text-shadow:0 0 6px #19f0ff66;text-decoration:none;border-bottom:1px dotted #19f0ff88}
+.foot a:hover{color:#fff}
 
 /* window chrome */
 .win{background:linear-gradient(var(--c1),var(--c2));border:2px solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi);border-radius:3px;box-shadow:0 0 0 1px #000,0 12px 30px #000a;padding:0 8px 8px;display:flex;flex-direction:column;gap:8px}
@@ -61,18 +67,20 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--a);heigh
 .btns .tap{grid-column:span 2}
 
 /* mixer */
-.mxh{display:grid;gap:12px;padding-top:16px;align-items:stretch;grid-template-columns:22px minmax(200px,.9fr) minmax(230px,1fr) minmax(320px,1.6fr) 22px;grid-template-areas:"va t s c vb"}
+.mxh{display:grid;gap:12px;padding-top:16px;align-items:center;grid-template-columns:22px minmax(200px,.9fr) minmax(230px,1fr) minmax(320px,1.6fr) 22px;grid-template-areas:"va t s c vb"}
 @media(max-width:1100px){.mxh{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 22px;grid-template-areas:"va t s vb" "va c c vb"}}
 @media(max-width:640px){.mxh{grid-template-columns:22px minmax(0,1fr) 22px;grid-template-areas:"va t vb" "va s vb" "va c vb"}}
 #vuA{grid-area:va}#vuB{grid-area:vb}.mt{grid-area:t}.ms{grid-area:s}.shapes{grid-area:c;display:flex;flex-direction:column;gap:6px}
-.shp-head{display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.shp-head{display:flex;justify-content:center;gap:8px;align-items:baseline;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .shp-head output{color:var(--ink)}
-.tg2{grid-column:1/4;display:grid;grid-template-columns:1fr 1fr;gap:6px}.tg2 .tog{grid-column:auto}
+.tg2{grid-column:1/4;display:grid;grid-template-columns:minmax(0,220px);justify-content:center;gap:6px}.tg2 .tog{grid-column:auto}
 .vu{position:relative;background:#0b0a12;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);min-height:150px}
 .vu i{position:absolute;left:2px;right:2px;bottom:2px;height:0;background:linear-gradient(to top,var(--ok),var(--y) 70%,var(--a));
   -webkit-mask:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px)}
 .vu::after{content:attr(data-l);position:absolute;top:-2px;left:0;right:0;text-align:center;font:18px VT323;color:var(--c);text-shadow:0 0 6px var(--c);transform:translateY(-100%)}
-.mc{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.mc{display:flex;flex-direction:column;gap:8px;justify-content:center;text-align:center}
+.mixer #status,.mixer #plan,.mixer .note{text-align:center}
+.mixer .vu{align-self:stretch}
 .play{font-size:20px;min-height:58px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .xf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font:22px VT323;padding:6px 0}
@@ -140,7 +148,8 @@ td.ops button:hover{color:#fff}
 td.ops button:focus-visible{outline:2px solid var(--y)}
 .count{margin-left:auto;font:18px VT323;color:var(--ok);letter-spacing:0;text-shadow:0 0 6px var(--ok)}
 @media(max-width:600px){td.du,th.du,td.n,th.n{display:none}.big{font-size:44px}}
-.curves{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.curves{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+@media(max-width:1100px){.curves{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:420px){.curves{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .curves button{all:unset;cursor:pointer;background:#0b0a12;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:3px 3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:13px/1 VT323;color:var(--dim);text-transform:uppercase;min-height:44px;box-sizing:border-box}
 .curves button svg{width:100%;height:24px}
@@ -154,6 +163,13 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
 #plan{font-size:18px;color:var(--y);text-shadow:0 0 6px #ffe60066;min-height:1em}
 .bpmtools{display:flex;flex-wrap:wrap;gap:6px}
 .bpmtools textarea{width:100%;height:70px;font-size:12px}
+.fxrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;padding-top:4px;border-top:1px solid #ffffff12;margin-top:2px}
+.fxl{font:700 13px "Chakra Petch";letter-spacing:.12em;color:var(--a);text-shadow:0 0 6px var(--a);padding-top:8px}
+.fxb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fxb .k{min-width:92px}
+.fxb .k.on{color:#1a0218;background:linear-gradient(#ffc2f1,var(--a));box-shadow:0 0 14px var(--a)}
+.fxc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.fxc select{font-size:15px;padding:6px}.fxc input{width:110px}
 #hidden{position:absolute;width:200px;height:200px;left:-9999px;top:0}
 @media(prefers-reduced-motion:reduce){.marq span.run{animation:none}.xt i{transition:none}}
 </style>
@@ -161,7 +177,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
 <body>
 <div class="wrap">
 <header>
-  <h1 class="logo">Autoblend</h1>
+  <div class="brand"><h1 class="logo">Autoblend</h1><span class="by">by j3d3</span></div>
   <span class="tag">Two decks · auto crossfade · beat sync</span>
 </header>
 
@@ -221,9 +237,9 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
         <div class="lcd" id="status">Load a playlist below</div>
         <div class="lcd" id="plan" style="padding:2px 8px">&nbsp;</div>
         <div class="mset">
-          <label for="fade">Fade</label><input type="range" id="fade" min="4" max="40" step="1" value="16"><output id="fadeV">16s</output>
+          <label for="fade">Fade</label><input type="range" id="fade" min="4" max="40" step="1" value="17"><output id="fadeV">17s</output>
           <label for="max">Max ±</label><input type="range" id="max" min="1" max="10" step="1" value="6"><output id="maxV">6%</output>
-          <div class="tg2"><label class="k tog"><input type="checkbox" id="sync" checked>Beat sync</label><label class="k tog" title="Eases the old track down a touch before the new one starts, and rounds off the start and end of every fade"><input type="checkbox" id="gentle" checked>Gentle edges</label></div>
+          <div class="tg2"><label class="k tog"><input type="checkbox" id="sync" checked>Beat sync</label></div>
         </div>
       </div>
       <div class="shapes">
@@ -236,6 +252,13 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
       </div>
       <div class="vu" id="vuB" data-l="B" style="--c:var(--b)"><i></i></div>
     </div>
+    <div class="fxrow">
+      <span class="fxl">FX</span>
+      <div class="fxb" id="fxb"></div>
+      <span class="fxc"><label for="fxbars">Length</label><select id="fxbars"><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select>
+      <label for="fxvol">Level</label><input type="range" id="fxvol" min="0" max="100" value="45">
+      <button class="k" id="fxstop" title="Fade every effect out">Stop FX</button></span>
+    </div>
     <p class="note" id="rateNote">Speed control gets checked when the first track is cued.</p>
   </div>
 </section>
@@ -246,6 +269,8 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
     <button class="k" id="connect">Connect YouTube</button>
     <p id="ytmsg"></p>
     <ul id="libYT"></ul>
+    <h3>Crates</h3>
+    <ul id="libCrates"></ul>
     <h3>Saved playlist links</h3>
     <ul id="libSaved"></ul>
     <details><summary>Move BPMs and beat grids to another browser</summary>
@@ -268,6 +293,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
       <button class="k" id="flow" title="Reorder what's still to play from slowest to fastest, in small steps">BPM flow</button>
       <button class="k" id="shuffle" title="Random order, but each track stays within about 3 BPM of the one before">Shuffle</button>
       <button class="k" id="clear">Clear</button>
+      <button class="k" id="share" title="Copy a link to this set list, with BPMs, keys and beat grids, to send to someone">Share set</button>
     </div>
     <p id="addmsg">Drag ⋮⋮ to reorder · click a column to sort what’s still to play · ▶ plays a track next</p>
     <div class="tbl" id="tbl">
@@ -278,6 +304,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
     </div>
   </div>
 </section>
+<footer class="foot">🎮 More from j3d3: <a href="https://j3d3.itch.io" target="_blank" rel="noopener">j3d3.itch.io</a> · <a href="https://spawn.co/@j3d3/bloq" target="_blank" rel="noopener">Bloq</a></footer>
 <div id="hidden"><div id="ytH"></div></div>
 </div>
 
@@ -296,7 +323,9 @@ const mkE = id => ({k:(++seq).toString(36)+Math.random().toString(36).slice(2,6)
 let queue = LS.get('queue',[]).map(x=>typeof x==='string'?mkE(x):x);   // older saves were plain ids
 let saved = LS.get('library',[]);               // playlists added by link: {list,title}
 let ytLists = LS.get('ytLists',[]);             // the signed-in account's playlists
-const set = Object.assign({fade:16,curve:'power',sync:true,max:6,gentle:true}, LS.get('settings',{}));
+const set = Object.assign({fade:17,curve:'power',sync:true,max:6,fxVol:45}, LS.get('settings',{}));
+if ((set.v||0)<2){ set.fade=17; set.max=6; set.v=2; LS.set('settings',set) }   // new defaults for everyone once
+set.gentle=true;   // soft edges are always on
 const S = {cur:null, active:'A', phase:'idle', mix:null, paused:false, Q:null, sort:null};
 const D = {A:mkDeck('A'), B:mkDeck('B')};
 function mkDeck(k){return {k,p:null,ready:false,vid:null,qk:null,state:-1,vol:0,rate:1,lastRate:1,clk:{t:0,at:0,raw:-1},taps:[],nudge:0,buffering:false,pre:false}}
@@ -607,11 +636,11 @@ $('flow').onclick=()=>{ const L=locked(), rest=queue.slice(L), head=queue.slice(
   let cur=M(queue[L-1]?.id||'').bpm || Math.min(...rest.map(e=>M(e.id).bpm||1e9)); const out=[], pool=rest.filter(e=>M(e.id).bpm), none=rest.filter(e=>!M(e.id).bpm);
   while (pool.length){ let bi=0, bd=1e9; pool.forEach((e,i)=>{ const d=Math.abs(M(e.id).bpm-cur); if(d<bd-.01){bd=d;bi=i} }); const [e]=pool.splice(bi,1); out.push(e); cur=M(e.id).bpm }
   queue=head.concat(out,none); S.sort=null; afterQueueChange(); addmsg(`Reordered ${out.length} tracks so each one is near the last in BPM${none.length?`; ${none.length} without a BPM are at the end`:''}.`) };
-$('dbcopy').onclick=async()=>{ const keep={}; for (const [id,m] of Object.entries(meta)) if(m.bpm||m.in||m.out) keep[id]={title:m.title,bpm:m.bpm,bpmSrc:m.bpmSrc,bpmRef:m.bpmRef,key:m.key,keyName:m.keyName,anchor:m.anchor,in:m.in,out:m.out};
+$('dbcopy').onclick=async()=>{ const keep={}; for (const [id,m] of Object.entries(meta)) if(m.bpm||m.in||m.out||m.genre) keep[id]={title:m.title,ch:m.ch,genre:m.genre,bpm:m.bpm,bpmSrc:m.bpmSrc,bpmRef:m.bpmRef,key:m.key,keyName:m.keyName,anchor:m.anchor,in:m.in,out:m.out};
   const t=JSON.stringify(keep); $('dbtext').value=t; try{ await navigator.clipboard.writeText(t); $('dbmsg').textContent=`Copied ${Object.keys(keep).length} tracks.` }catch{ $('dbtext').select(); $('dbmsg').textContent='Selected below: copy it with ⌘C.' } };
 $('dbimport').onclick=()=>{ try{ const d=JSON.parse($('dbtext').value); let n=0; for (const [id,v] of Object.entries(d)){ if(!/^[\w-]{11}$/.test(id)||typeof v!=='object') continue; const m=M(id);
-    for (const k of ['title','bpm','bpmSrc','bpmRef','key','keyName','anchor','in','out']) if(v[k]!=null && (k!=='title'||!m.title)) m[k]=v[k]; n++ }
-  saveMeta(); renderQueue(); $('dbmsg').textContent=`Imported ${n} tracks.` }catch{ $('dbmsg').textContent='That doesn’t look like Autoblend data.' } };
+    for (const k of ['title','ch','genre','bpm','bpmSrc','bpmRef','key','keyName','anchor','in','out']) if(v[k]!=null && (k!=='title'||!m.title)) m[k]=v[k]; n++ }
+  saveMeta(); renderQueue(); renderLib(); $('dbmsg').textContent=`Imported ${n} tracks.` }catch{ $('dbmsg').textContent='That doesn’t look like Autoblend data.' } };
 
 /* ---------- YouTube sign-in (Google OAuth, read-only) ---------- */
 let tok=null, tokExp=0, tokenClient=null;
@@ -670,12 +699,35 @@ function renderLib(){
   $('libYT').innerHTML = ytLists.length ? ytLists.map(p=>li(p,'yt')).join('') : '<li class="empty">Connect to see your own playlists, private ones included.</li>';
   $('libSaved').innerHTML = saved.length ? saved.map(p=>li(p,'saved')).join('') : '<li class="empty">Paste a playlist link in the set list and it’s kept here.</li>';
   $('connect').textContent = ytLists.length ? 'Refresh YouTube playlists' : 'Connect YouTube';
+  const cr=crates();
+  $('libCrates').innerHTML = cr.length ? cr.map(c=>`<li><span class="nm" title="${esc(c.title)}">${esc(c.title)}<small>${c.ids.length} tracks</small></span>
+    <button class="k" data-crate="${esc(c.id)}" data-mode="replace" title="Replace the set list with this crate">Load</button>
+    <button class="k" data-crate="${esc(c.id)}" data-mode="add" title="Add to the end of the set list" aria-label="Add ${esc(c.title)} to the end">+</button></li>`).join('')
+    : '<li class="empty">Tracks sort themselves into BPM crates here once their BPMs are found.</li>';
+}
+/* crates: every track this browser knows, grouped by genre tag and by BPM range */
+function crates(){
+  const all=Object.entries(meta).filter(([id,m])=>/^[\w-]{11}$/.test(id)&&m.title&&m.bpm);
+  const tagged=all.some(([,m])=>m.genre), dance=all.filter(([,m])=>tagged?(m.genre&&m.genre!=='other'):true), out=[], g={};
+  for (const [id,m] of dance) if(m.genre) (g[m.genre]??=[]).push(id);
+  for (const name of Object.keys(g).sort()) out.push({id:'g:'+name,title:name,ids:g[name]});
+  for (const [a,b,n] of [[0,117.9,'Under 118'],[118,120.9,'118–120'],[121,123.9,'121–123'],[124,126.9,'124–126'],[127,129.9,'127–129'],[130,999,'130 and up']]){
+    const ids=dance.filter(([,m])=>m.bpm>=a&&m.bpm<=b+.09).sort((x,y)=>x[1].bpm-y[1].bpm).map(([id])=>id);
+    if (ids.length) out.push({id:'b:'+n,title:n+' BPM',ids}) }
+  return out;
+}
+function loadIds(ids,mode,name){
+  const entries=ids.map(mkE);
+  if (mode==='replace'){ queue=queue.filter(e=>e.k===S.cur||e.k===S.mix?.qk).concat(entries); S.sort=null } else queue=queue.concat(entries);
+  entries.forEach(e=>fetchTitle(e.id)); afterQueueChange();
+  addmsg(`${mode==='replace'?'Loaded':'Added'} ${entries.length} tracks from “${esc(name)}”.`);
 }
 document.querySelector('.lib').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const pool=b.dataset.src==='yt'?ytLists:saved;
   if (b.dataset.load){ const p=pool.find(x=>x.list===b.dataset.load); loadList(p.list,'replace',p.title) }
   if (b.dataset.append){ const p=pool.find(x=>x.list===b.dataset.append); loadList(p.list,'add',p.title) }
+  if (b.dataset.crate){ const c=crates().find(x=>x.id===b.dataset.crate); if(c) loadIds(c.ids,b.dataset.mode,c.title); return }
   if (b.dataset.forget){ saved=saved.filter(x=>x.list!==b.dataset.forget); LS.set('library',saved); renderLib() }
 });
 $('connect').onclick=connect;
@@ -861,6 +913,19 @@ const CURVES=[
   {id:'cos2',  name:'Soft linear',f:p=>[Math.cos(p*H)**2,Math.sin(p*H)**2]},
   {id:'tail',  name:'Long tail',f:p=>[Math.sqrt(1-ss(p)),ss(p/.5)]},
   {id:'swell', name:'Swell',    f:p=>[1-ss((p-.5)/.5),ss(p)**1.6]},
+  // delayed and early swaps: the new track waits underneath at a low level, then takes over
+  {id:'lowhold', name:'Low hold', f:p=>[1-ss((p-.6)/.4), .25*ss(p/.3)+.75*ss((p-.6)/.4)]},
+  {id:'whisper', name:'Whisper',  f:p=>[1-ss((p-.65)/.35), .12*ss(p/.4)+.88*ss((p-.7)/.3)]},
+  {id:'latedrop',name:'Late drop',f:p=>[1-ss((p-.65)/.35), ss((p-.55)/.4)]},
+  {id:'lastbar', name:'Last bar', f:p=>[1-ss((p-.8)/.2), .1*ss(p/.5)+.9*ss((p-.78)/.22)]},
+  {id:'longbed', name:'Long bed', f:p=>[1-ss((p-.7)/.3), .35*ss(p/.25)+.65*ss((p-.75)/.25)]},
+  {id:'tease',   name:'Tease',    f:p=>[1-ss((p-.6)/.4), cl(.4*ss(p/.2)-.25*ss((p-.3)/.15)+.85*ss((p-.6)/.35))]},
+  {id:'earlysw', name:'Early swap',f:p=>[1-ss((p-.2)/.5), ss(p/.35)]},
+  {id:'quickin', name:'Quick in', f:p=>[Math.cos(p*H)**.5, ss(p/.2)]},
+  {id:'steps',   name:'Steps',    f:p=>[1-(ss((p-.15)/.15)+ss((p-.5)/.15)+ss((p-.85)/.15))/3, (ss(p/.15)+ss((p-.35)/.15)+ss((p-.7)/.15))/3]},
+  {id:'midswap', name:'Mid swap', f:p=>[1-.5*ss((p-.45)/.1)-.5*ss((p-.6)/.4), .5*ss(p/.4)+.5*ss((p-.45)/.1)]},
+  {id:'breakdn', name:'Breakdown',f:p=>[1-ss(p/.6), ss((p-.3)/.7)]},
+  {id:'holdboth',name:'Hold both',f:p=>[1-ss((p-.75)/.25), ss(p/.25)]},
 ];
 const curveOf=()=>CURVES.find(c=>c.id===set.curve)||CURVES[0];
 const eff=c=>p=>{ let [o,i]=c.f(cl(p)); if(set.gentle){ i*=ss(p/.3); o*=ss((1-p)/.15) } return [o,i] };
@@ -1020,14 +1085,136 @@ function flash(id,txt){ const b=$(id), o=b.textContent; b.textContent=txt; setTi
 function bindSet(id,key,fmtv){ const e=$(id); if(e.type==='checkbox') e.checked=set[key]; else e.value=set[key];
   const up=()=>{ set[key]= e.type==='checkbox'?e.checked: e.type==='range'?+e.value:e.value; if(fmtv)$(id+'V').textContent=fmtv(set[key]); LS.set('settings',set) };
   e.addEventListener('input',up); e.addEventListener('change',up); up() }
-bindSet('fade','fade',v=>v+'s'); drawCurves(); bindSet('sync','sync'); bindSet('gentle','gentle'); $('gentle').addEventListener('change',()=>drawCurves()); bindSet('max','max',v=>v+'%');
+bindSet('fade','fade',v=>v+'s'); drawCurves(); bindSet('sync','sync'); bindSet('max','max',v=>v+'%');
 document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,select,button')) return; if(e.code==='Space'){e.preventDefault();play()} });
+
+
+/* ---------- FX ----------
+   A web page can't process YouTube's own sound, so these are synthesised: wind sweeps, swells in the
+   playing track's key and dub echo stabs, all run through a dark reverb and a filtered tape-style
+   delay, timed to the playing track's BPM and started on its next beat when the grid is known.
+   Everything passes a gentle low-pass and compressor so nothing comes out sharp. */
+const FXS=[{id:'rise',name:'Wind up'},{id:'fall',name:'Wind down'},{id:'tide',name:'Tide'},{id:'swell',name:'Swell'},
+  {id:'shimmer',name:'Shimmer'},{id:'dub',name:'Dub echo'},{id:'space',name:'Space echo'},{id:'boom',name:'Sub boom'}];
+let fx=null;
+function fxCtx(){
+  if (fx){ if(fx.c.state==='suspended') fx.c.resume(); return fx }
+  const c=new (window.AudioContext||window.webkitAudioContext)();
+  const master=c.createGain(); master.gain.value=(set.fxVol??45)/100*.8;
+  const tone=c.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=6500; tone.Q.value=.5;
+  const comp=c.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=3; comp.attack.value=.02; comp.release.value=.3;
+  master.connect(tone); tone.connect(comp); comp.connect(c.destination);
+  const len=c.sampleRate*4.5|0, ir=c.createBuffer(2,len,c.sampleRate);
+  for (let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); let lp=0; for(let i=0;i<len;i++){ lp+=((Math.random()*2-1)-lp)*.22; d[i]=lp*Math.pow(1-i/len,2.6) } }
+  const verb=c.createConvolver(); verb.buffer=ir; const vg=c.createGain(); vg.gain.value=.9; verb.connect(vg); vg.connect(master);
+  const dly=c.createDelay(4), fb=c.createGain(), dlp=c.createBiquadFilter(), dhp=c.createBiquadFilter();
+  dlp.type='lowpass'; dlp.frequency.value=2000; dhp.type='highpass'; dhp.frequency.value=200; fb.gain.value=0;
+  dly.connect(dlp); dlp.connect(dhp); dhp.connect(fb); fb.connect(dly); dhp.connect(master); dhp.connect(verb);
+  const dry=c.createGain(); dry.connect(master); dry.connect(verb);
+  const echo=c.createGain(); echo.connect(dly);
+  fx={c,master,verb,dly,fb,dlp,dry,echo};
+  return fx;
+}
+const shape=(fn,n=96)=>Float32Array.from({length:n},(_,i)=>Math.max(1e-4,fn(i/(n-1))));
+const mtof=m=>440*2**((m-69)/12);
+function fxVoice(f,send){ const g=f.c.createGain(); g.gain.value=0; g.connect(f.dry); if(send){ const s=f.c.createGain(); s.gain.value=send; g.connect(s); s.connect(f.echo) } return g }
+function fxNoise(f,sec){ const b=f.c.createBuffer(1,Math.max(1,f.c.sampleRate*sec|0),f.c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const n=f.c.createBufferSource(); n.buffer=b; return n }
+function fxTiming(){
+  const d=D[S.active], m=M(d.vid||''), bpm=(m.bpm||124)*(d.rate||1), beat=60/bpm;
+  let wait=0; const g=grid(S.active);
+  if (g && d.state===1 && S.phase!=='idle'){ const bp=(now(S.active)-g.anchor)*g.bpm/60; wait=(Math.ceil(bp)-bp)*60/g.bpm/(d.rate||1); if(wait<.03) wait+=beat }
+  return {beat, bar:beat*4, wait};
+}
+function fxChord(){
+  const n=(M(D[S.active].vid||'').keyName||'A minor').split(' '), pc=Math.max(0,NOTE.indexOf(n[0])), minor=n[1]!=='major';
+  let root=48+pc; if(root>55) root-=12;
+  return (minor?[0,3,7,12,15]:[0,4,7,12,16]).map(i=>root+i);
+}
+function fxEcho(f,T,time,feedback,tone,len){
+  f.dly.delayTime.setValueAtTime(Math.min(3.9,time),T);
+  f.fb.gain.cancelScheduledValues(T); f.fb.gain.setValueAtTime(feedback,T); f.fb.gain.setValueAtTime(feedback,T+len*.8); f.fb.gain.linearRampToValueAtTime(0,T+len);
+  f.dlp.frequency.cancelScheduledValues(T); f.dlp.frequency.setValueAtTime(tone,T);
+}
+function playFx(id){
+  const f=fxCtx(), {beat,bar,wait}=fxTiming(), bars=+set.fxBars||4, L=bars*bar, T=f.c.currentTime+wait+.02, c=f.c;
+  const stop=[];
+  if (id==='rise'||id==='fall'||id==='tide'){
+    const n=fxNoise(f,L+.5), bp=c.createBiquadFilter(), v=fxVoice(f,id==='tide'?0:.25);
+    bp.type=id==='tide'?'lowpass':'bandpass'; bp.Q.value=id==='tide'?.7:1.6; n.connect(bp); bp.connect(v);
+    if (id==='rise'){ bp.frequency.setValueAtTime(250,T); bp.frequency.exponentialRampToValueAtTime(4200,T+L); v.gain.setValueCurveAtTime(shape(p=>.5*ss(p)*(1-ss((p-.94)/.06))),T,L) }
+    if (id==='fall'){ bp.frequency.setValueAtTime(4200,T); bp.frequency.exponentialRampToValueAtTime(180,T+L); v.gain.setValueCurveAtTime(shape(p=>.5*ss(p/.08)*(1-ss(p))),T,L) }
+    if (id==='tide'){ bp.frequency.setValueCurveAtTime(shape(p=>400+1400*Math.sin(Math.PI*p)**2),T,L); v.gain.setValueCurveAtTime(shape(p=>.45*Math.sin(Math.PI*p)**2),T,L) }
+    fxEcho(f,T,beat*.75,.35,1800,L); n.start(T); n.stop(T+L+.1); stop.push(n);
+  }
+  if (id==='swell'||id==='shimmer'){
+    const v=fxVoice(f,0), lp=c.createBiquadFilter(); lp.type='lowpass'; lp.connect(v);
+    const notes=fxChord().map(m=>m+(id==='shimmer'?24:0));
+    for (const m of notes) for (const det of [-5,5]){ const o=c.createOscillator(); o.type=id==='shimmer'?'sine':'triangle'; o.frequency.value=mtof(m); o.detune.value=det; o.connect(lp); o.start(T); o.stop(T+L+.1); stop.push(o) }
+    if (id==='swell'){ lp.frequency.setValueCurveAtTime(shape(p=>300+2300*Math.sin(Math.PI*Math.min(1,p/.85)*.5)**2*(1-ss((p-.8)/.2)*.7)),T,L); v.gain.setValueCurveAtTime(shape(p=>.07*ss(p/.75)*(1-ss((p-.75)/.25))),T,L) }
+    else { lp.frequency.value=4500; v.gain.setValueCurveAtTime(shape(p=>.045*ss(p/.4)*(1-ss((p-.55)/.45))),T,L) }
+  }
+  if (id==='dub'||id==='space'){
+    const v=fxVoice(f,1), bpf=c.createBiquadFilter(); bpf.type='bandpass'; bpf.frequency.value=id==='dub'?900:650; bpf.Q.value=.9; bpf.connect(v);
+    const hits=id==='dub'?[0]:[0,2*beat];
+    for (const h of hits) for (const m of fxChord().slice(0,4)){ const o=c.createOscillator(); o.type='triangle'; o.frequency.value=mtof(m+12); o.connect(bpf); o.start(T+h); o.stop(T+h+.4); stop.push(o) }
+    for (const h of hits){ v.gain.setValueAtTime(0,T+h); v.gain.linearRampToValueAtTime(.16,T+h+.012); v.gain.setTargetAtTime(0,T+h+.03,.07) }
+    if (id==='dub') fxEcho(f,T,beat*.75,.62,1800,L);
+    else { fxEcho(f,T,beat,.7,1500,L); f.dlp.frequency.exponentialRampToValueAtTime(500,T+L) }
+  }
+  if (id==='boom'){
+    const o=c.createOscillator(), v=fxVoice(f,0); o.type='sine'; o.connect(v);
+    o.frequency.setValueAtTime(95,T); o.frequency.exponentialRampToValueAtTime(36,T+1.6);
+    v.gain.setValueAtTime(0,T); v.gain.linearRampToValueAtTime(.55,T+.04); v.gain.setTargetAtTime(0,T+.25,.7);
+    o.start(T); o.stop(T+4); stop.push(o);
+  }
+  const b=document.querySelector(`#fxb [data-fx="${id}"]`); b?.classList.add('on');
+  setTimeout(()=>b?.classList.remove('on'),(wait+(id==='boom'?2:L))*1000);
+  fx.live=(fx.live||[]).concat(stop);
+}
+$('fxb').innerHTML=FXS.map(x=>`<button class="k" data-fx="${x.id}">${x.name}</button>`).join('');
+$('fxb').addEventListener('click',e=>{ const b=e.target.closest('[data-fx]'); if(b) playFx(b.dataset.fx) });
+$('fxstop').onclick=()=>{ if(!fx) return; const t=fx.c.currentTime, g=fx.master.gain, v=g.value;
+  g.cancelScheduledValues(t); g.setValueAtTime(v,t); g.linearRampToValueAtTime(0,t+1.2); fx.fb.gain.cancelScheduledValues(t); fx.fb.gain.setValueAtTime(0,t+1.2);
+  setTimeout(()=>{ for(const n of fx.live||[]) try{n.stop()}catch{} fx.live=[]; g.setValueAtTime((set.fxVol??45)/100*.8,fx.c.currentTime) },1300);
+  for (const b of document.querySelectorAll('#fxb .on')) b.classList.remove('on') };
+$('fxvol').value=set.fxVol??45; $('fxbars').value=set.fxBars||4;
+$('fxvol').addEventListener('input',()=>{ set.fxVol=+$('fxvol').value; LS.set('settings',set); if(fx) fx.master.gain.setTargetAtTime(set.fxVol/100*.8,fx.c.currentTime,.05) });
+$('fxbars').addEventListener('change',()=>{ set.fxBars=+$('fxbars').value; LS.set('settings',set) });
+
+/* ---------- share links and starter set ----------
+   ?set=id~bpm~key~grid,... opens with that set list (BPMs, keys and beat grids included);
+   ?list=PLAYLIST_ID&n=25 opens with a playlist, BPM-shuffled and trimmed. */
+$('share').onclick=async()=>{
+  const from=Math.max(0,idx()), items=queue.slice(from).slice(0,60).map(e=>{ const m=M(e.id); return [e.id,m.bpm?+(+m.bpm).toFixed(2):'',m.key||'',m.anchor!=null?+m.anchor.toFixed(3):''].join('~').replace(/~+$/,'') });
+  if (!items.length){ addmsg('Nothing in the set list to share yet.'); return }
+  const url=location.origin+location.pathname+'?set='+items.join(',');
+  try{ await navigator.clipboard.writeText(url); addmsg(`Link to these ${items.length} tracks copied. Send it to anyone: it opens with this set ready to play.`) }
+  catch{ addmsg(`Copy this link: <a href="${esc(url)}">${esc(url.slice(0,60))}…</a>`) }
+};
+function applySet(str){
+  const entries=[];
+  for (const it of str.split(',')){ const [id,bpm,key,anc]=it.split('~'); if(!/^[\w-]{11}$/.test(id)) continue; const m=M(id);
+    if (bpm && m.bpmSrc!=='tap' && m.bpmSrc!=='typed'){ m.bpm=+bpm; m.bpmSrc=m.bpmSrc||'shared' }
+    if (key && /^\d{1,2}[AB]$/.test(key) && !m.key) m.key=key;
+    if (anc!==undefined && anc!=='' && m.anchor==null) m.anchor=+anc;
+    entries.push(mkE(id)) }
+  saveMeta(); return entries;
+}
+function whenYT(fn){ if(window.YT?.Player && D.A.ready) fn(); else setTimeout(()=>whenYT(fn),300) }
+const STARTER='';   // the set a first-time visitor sees
+(()=>{
+  const q=new URLSearchParams(location.search), shared=q.get('set'), list=q.get('list'), n=+q.get('n')||0;
+  if (shared){ queue=applySet(shared); S.sort=null; afterQueueChange(); queue.forEach(e=>fetchTitle(e.id)); addmsg(`Opened a shared set of ${queue.length} tracks. Press Play.`) }
+  else if (list) whenYT(async()=>{ await loadList(list,'replace','shared playlist'); if(n&&queue.length>n){ queue=mixShuffle(queue,null,null).list.slice(0,n); afterQueueChange() } });
+  else if (!queue.length && STARTER){ queue=applySet(STARTER); afterQueueChange(); queue.forEach(e=>fetchTitle(e.id)); addmsg(`Here’s a starter set of ${queue.length} tracks. Press Play, or load your own below.`) }
+  if (shared||list) history.replaceState(null,'',location.pathname);
+})();
 
 /* a worker-driven clock keeps fades smooth even when the tab is in the background */
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));
 w.onmessage=tick;
 renderLib(); renderQueue(); queue.forEach(e=>fetchTitle(e.id));
-window.AB={S,D,M,queue:()=>queue,now,beatPos,set,findBPM,lookupOne,plan,keyCompat};   // handy for poking around in the console
+window.AB={S,D,M,queue:()=>queue,now,beatPos,set,findBPM,lookupOne,plan,keyCompat,playFx,crates,api:(p,q)=>api(p,q),tokOk:()=>tokOk(),apiListVideos:l=>apiListVideos(l),ytLists:()=>ytLists};   // handy for poking around in the console
 }
 </script>
 </body>
