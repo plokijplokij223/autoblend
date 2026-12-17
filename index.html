@@ -255,7 +255,7 @@ tr.aback td{cursor:pointer;color:var(--b)}
 .tile:hover b{color:#fff;text-shadow:0 0 8px var(--ok)}
 .tile[aria-pressed=true]{border-color:var(--ok);box-shadow:0 0 12px #36ff5e66}
 .tile:focus-visible{outline:2px solid var(--y);outline-offset:2px}
-.bgroup{display:inline-flex;gap:3px}.bgroup .k{min-height:44px;padding:4px 9px}
+.bgroup[hidden]{display:none}.bgroup{display:inline-flex;gap:3px}.bgroup .k{min-height:44px;padding:4px 9px}
 .btabs{justify-content:center}
 .chip{all:unset;cursor:pointer;font:19px/1 VT323;padding:7px 10px;color:var(--pl);background:#000;border:1px solid #2a5a34;border-radius:14px;min-height:20px}
 .chip small{color:#1f9e3a;margin-left:4px}
@@ -410,7 +410,7 @@ tr.aback td{cursor:pointer;color:var(--b)}
         <button class="k" id="tabPrev" aria-pressed="false">Preview</button>
         <button class="k" id="tabSearch" aria-pressed="false">Search</button>
         <button class="qmark" id="sq2" aria-label="How search works" title="How search works">?</button>
-        <span class="bgroup" id="bgroup" role="group" aria-label="Group by"><button class="k on" data-g="artist" aria-pressed="true">Artist</button><button class="k" data-g="year" aria-pressed="false">Year</button><button class="k" data-g="label" aria-pressed="false">Label</button><button class="k" data-g="" aria-pressed="false">All</button></span>
+        <span class="bgroup" id="bgroup" hidden role="group" aria-label="Group by"><button class="k on" data-g="artist" aria-pressed="true">Artist</button><button class="k" data-g="year" aria-pressed="false">Year</button><button class="k" data-g="label" aria-pressed="false">Label</button><button class="k" data-g="" aria-pressed="false">All</button></span>
         <select id="bsort" aria-label="Sort this list"><option value="">Sort: as listed</option><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option><option value="bpm">BPM</option></select>
         <button class="k" id="brand" title="Add 10 random tracks from this list to the end of the set list">+10 random</button>
         <form class="sform" id="sform" hidden><input id="sq" type="search" placeholder="Search YouTube for a track" aria-label="Search YouTube"><button class="k lit">Search</button></form>
@@ -899,7 +899,7 @@ async function peekList(list,title){
   saveMeta(); showBrowse(vids,title);
 }
 const artistOf=id=>{ const m=M(id); if(m.artist) return m.artist; const t=(m.title||'').split(/\s+[-–—]\s+/); return (t.length>1?t[0]:(m.ch||'').replace(/\s*-\s*Topic$|VEVO$/i,'')).replace(/\s+(feat\.?|ft\.?|&|x|,).*$/i,'').trim()||'Unknown' };
-let bGroup='artist', bArtist=null;
+let bGroup='', bArtist=null;
 const groupKey=()=>bGroup==='artist'?artistOf:bGroup==='year'?(id=>M(id).year?String(M(id).year):'Year unknown'):bGroup==='label'?(id=>M(id).ch||'Unknown'):null;
 function showBrowse(items,title){
   browseItems=items.map(x=>x.id); bArtist=null; browseItems.slice(0,60).forEach(id=>fetchTitle(id));
@@ -931,10 +931,11 @@ let SUG=null;
 async function loadSuggested(){
   if (SUG) return; SUG=[];
   try{ SUG=await fetch('suggested.json',{cache:'no-cache'}).then(r=>{ if(!r.ok) throw 0; return r.json() }) }catch{ SUG=null; $('tabSug').hidden=true; setTab('prev'); return }
-  for (const c of SUG) for (const [id,t,ch,ar,yr] of c.tracks){ const m=M(id); if(!m.title) m.title=t; if(!m.ch&&ch) m.ch=ch; if(ar) m.artist=ar; if(yr) m.year=yr }
+  for (const c of SUG) for (const [id,t,ch,ar,yr,bp,ky] of c.tracks){ const m=M(id); if(!m.title) m.title=t; if(!m.ch&&ch) m.ch=ch; if(ar) m.artist=ar; if(yr) m.year=yr;
+    if (bp && !m.bpm){ m.bpm=bp; m.bpmSrc='library' } if (ky && !m.key) m.key=ky }
   saveMeta();
   $('schips').innerHTML=SUG.map((c,i)=>`<button class="tile" data-sug="${i}" aria-pressed="false"><b>${esc(c.name)}</b><small>${c.tracks.length} tracks</small></button>`).join('');
-  $('bcount').textContent='Suggested'; $('bmsg').textContent='Pick a collection, then browse it by artist, year or label.'; browseItems=[]; renderBrowse(); $('btbl').hidden=true;
+  $('bcount').textContent='Suggested'; $('bmsg').textContent='Pick a collection to see all its songs A–Z.'; browseItems=[]; renderBrowse(); $('btbl').hidden=true;
 }
 function pickSug(i){ const c=SUG[i]; if(!c) return; for (const b of $('schips').children) b.setAttribute('aria-pressed',b.dataset.sug==i);
   $('schips').classList.remove('big');
