@@ -109,8 +109,6 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ok);heig
 .xt::before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;border-left:1px dashed #ffffff40}
 .xt i{position:absolute;top:50%;width:26px;height:36px;margin:-18px 0 0 -13px;left:50%;background:linear-gradient(90deg,#8d8da2,#f0f0f8 45%,#6e6e86);border:2px solid;border-color:#fff #2a2a38 #2a2a38 #fff;transition:left .08s linear}
 .xt i::after{content:"";position:absolute;left:10px;top:4px;bottom:4px;width:2px;background:#000}
-.rew{display:flex;justify-content:center;align-items:center;gap:5px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
-.rew .k{min-height:36px;padding:4px 9px}
 #status{padding:5px 8px;font-size:19px;min-height:44px;line-height:1.1;--c:var(--ok);text-align:center}
 #status .w{color:var(--y);text-shadow:0 0 6px var(--y)}
 #plan{padding:2px 8px;font-size:17px;min-height:1.2em;--c:var(--y);text-align:center}
@@ -305,7 +303,6 @@ tr.aback td{cursor:pointer;color:var(--b)}
         <button class="k play" id="play">▶ Play</button>
         <div class="two"><button class="k" id="mixnow" title="Start the crossfade now">Mix now</button><button class="k" id="skip" title="Cut straight to the next track">Skip ▶▶</button></div>
         <div class="xf" aria-label="Crossfader position"><span>A</span><div class="xt"><i id="fader"></i></div><span>B</span></div>
-        <div class="rew"><span>Replay</span><button class="k" data-rw="15" title="Replay the last 15 seconds exactly as they played">⟲ 15s</button><button class="k" data-rw="30" title="Replay the last 30 seconds">30s</button><button class="k" data-rw="45" title="Replay the last 45 seconds">45s</button></div>
         <div class="lcd" id="status">Load a playlist below</div>
         <div class="lcd" id="plan">&nbsp;</div>
       </div>
@@ -1092,11 +1089,7 @@ function prepareNext(){
   if (S.mix) return;
   const k=other(S.active), ni=nextIdx();
   if (ni<0){ if(D[k].vid) loadOn(k,null); return }
-  // the track that just finished stays on its deck for a while (so a replay can use it);
-  // the next one is cued 45 s after the mix, or sooner if the next mix is coming up
-  if (D[k].qk!==queue[ni].k){ const held=S.heldUntil&&performance.now()<S.heldUntil && D[k].vid;
-    const d=D[S.active], left=(d.p.getDuration?.()||0)-now(S.active);
-    if (!held || left<70) loadOn(k,queue[ni],false) }
+  if (D[k].qk!==queue[ni].k) loadOn(k,queue[ni],false);
   findBPM(queue[ni].id); if (queue[ni+1]) findBPM(queue[ni+1].id);
 }
 function setVol(k,v){ v=Math.round(Math.max(0,Math.min(100,v))); const d=D[k]; if(d.vol!==v){d.vol=v; d.p?.setVolume(v)} }
@@ -1114,7 +1107,7 @@ function pwm(k,target){
   setRate(k,want);
 }
 function play(){
-  if (!D.A.ready||!D.B.ready||S.replay) return;
+  if (!D.A.ready||!D.B.ready) return;
   if (S.phase==='idle'){
     if (!queue.length){ status('Set list is empty: load a playlist below.'); return }
     let i=queue.findIndex(e=>e.k===S.pick); if(i<0) i=0; S.pick=null;
@@ -1145,6 +1138,7 @@ function beatsLinedUp(){ const ni=nextIdx(); if(ni<0) return false; const m=M(qu
 function beginMix(){
   const from=S.active, to=other(from), ni=nextIdx(); if(ni<0) return;
   const e=queue[ni], di=D[to];
+  const fresh=di.qk!==e.k || di.state===-1 || di.state===5 && !di.pre;   // not buffered and ready yet
   if (di.qk!==e.k) loadOn(to,e,false);
   const mi=M(di.vid);
   // start the new track on the same beat fraction as the old one
@@ -1156,8 +1150,9 @@ function beginMix(){
     const n=Math.ceil((pos-gi.anchor)/spb - ph);
     pos = gi.anchor + (n+ph)*spb + .15*rate;   // the player takes a moment to start
   }
-  setRate(to,rate,true); di.p.seekTo(pos,true); setVol(to,0); di.p.playVideo();
-  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,rate,ro:pl.ro,ctl,avg,qk:e.k,outBase:D[from].vol||100};
+  setRate(to,rate,true); setVol(to,0);
+  if (fresh) di.p.loadVideoById({videoId:di.vid,startSeconds:pos}); else { di.p.seekTo(pos,true); di.p.playVideo() }
+  S.mix={from,to,start:0,begun:performance.now(),pos,len:set.fade*1000,ideal:rate,rate,ro:pl.ro,ctl,avg,qk:e.k,outBase:D[from].vol||100};
   S.phase='mixing'; status(`Mixing into ${to}${ctl?' · beat lock':avg?' · tempo match':go&&gi&&set.sync?' · on the beat':''}`); renderQueue();
 }
 /* crossfade shapes: each gives [outgoing, incoming] gain for progress p from 0 to 1 */
@@ -1221,14 +1216,13 @@ function showPlan(pl){
 }
 function finishMix(){
   const {from,to,qk}=S.mix, endRate=(S.mix.ctl||S.mix.avg)?S.mix.ideal:1; D[from].p.pauseVideo(); setVol(from,0); setVol(to,100);
-  S.active=to; S.cur=qk; S.mix=null; S.phase='playing'; S.heldUntil=performance.now()+45000;
+  S.active=to; S.cur=qk; S.mix=null; S.phase='playing';
   setRate(from,1,true);
   if (Math.abs(endRate-1)>.001) D[to].glide={from:endRate,at:performance.now(),len:20000}; else setRate(to,1,true);
   prepareNext(); renderQueue();
 }
 function tick(){
-  if (S.replay){ replayTick(); showDecks(); return }
-  if (S.phase!=='idle' && !S.paused){ logState(); if (S.heldUntil && !S.mix && performance.now()>S.heldUntil){ S.heldUntil=0; prepareNext() } else if (S.heldUntil && !S.mix && Math.random()<.02) prepareNext();
+  if (S.phase!=='idle' && !S.paused){
     const a=S.active, d=D[a];
     if (S.phase==='playing'){
       if (d.glide){ const q=ss((performance.now()-d.glide.at)/d.glide.len), tgt=d.glide.from+(1-d.glide.from)*q;
@@ -1251,6 +1245,10 @@ function tick(){
     }
     if (S.phase==='mixing'){
       const x=S.mix, di=D[x.to], dO=D[x.from];
+      if (!x.start){ const w=performance.now()-x.begun;
+        if (w>2500 && !x.nudged){ x.nudged=1; di.p.playVideo() }
+        if (w>6000 && !x.reloaded){ x.reloaded=1; di.p.loadVideoById({videoId:di.vid,startSeconds:x.pos}) }
+        if (w>12000){ status('<span class="w">The next track wouldn’t start, skipping it.</span>'); onErr(x.to,'stuck') } }
       const p = x.start ? (performance.now()-x.start)/x.len : 0;
       const [vo,vi]=curve(p); setVol(x.from,vo*x.outBase/100); setVol(x.to,vi);
       // keep the kicks together: YouTube may only offer coarse speeds, so pick between the two
@@ -1282,56 +1280,7 @@ function tick(){
 }
 function status(h){ if($('status').innerHTML!==h) $('status').innerHTML=h }
 
-/* ---------- replay ----------
-   Ten times a second both decks' video, position, volume and speed are logged (last 60 s).
-   A replay rebuilds both decks from the log at the chosen moment, waits until both are buffered,
-   starts them together, then follows the log: volumes and speeds as they were, positions corrected
-   whenever a deck drifts more than a few milliseconds. When it reaches the moment you pressed
-   replay, the live mix carries on from exactly where it was. */
-const LOG=[]; let lastLog=0;
-function logState(){
-  const t=performance.now(); if (t-lastLog<95) return; lastLog=t;
-  const snap=k=>({v:D[k].vid,t:now(k),vol:D[k].vol,r:D[k].rate,on:D[k].state===1});
-  LOG.push({w:t,A:snap('A'),B:snap('B')}); while (LOG.length && t-LOG[0].w>62000) LOG.shift();
-}
-function logAt(w){ let lo=0,hi=LOG.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(LOG[m].w<=w) lo=m; else hi=m-1 } return LOG[lo] }
-async function replay(sec){
-  if (S.phase==='idle'||S.replay||!LOG.length) return;
-  const nowW=performance.now(), from=nowW-sec*1000;
-  if (LOG[0].w>from+500){ status(`<span class="w">Only ${Math.floor((nowW-LOG[0].w)/1000)} s recorded so far.</span>`); return }
-  const s0=logAt(from), wasPaused=S.paused;
-  S.replay={from:s0.w, to:nowW, started:0, ready:false, pausedAt:nowW};
-  for (const k of ['A','B']){ const d=D[k], x=s0[k]; d.p.pauseVideo();
-    if (!x.v){ setVol(k,0); continue }
-    if (d.vid!==x.v){ d.p.cueVideoById({videoId:x.v,startSeconds:x.t}); d.vid=x.v } else d.p.seekTo(x.t,true);
-    setVol(k,x.on?x.vol:0); setRate(k,x.r,true) }
-  status('Replaying…');
-  // wait for both decks to be ready at their positions, then start together
-  const t0=performance.now(); while (performance.now()-t0<4000){ await new Promise(r=>setTimeout(r,120)); if(['A','B'].every(k=>!s0[k].v||[2,5,1].includes(D[k].state))) break }
-  for (const k of ['A','B']){ const x=s0[k]; if(x.v){ D[k].p.seekTo(x.t,true); if(x.on) D[k].p.playVideo() } }
-  S.replay.started=performance.now(); S.replay.ready=true; S.paused=false; setPlayBtn();
-}
-function replayTick(){
-  const R=S.replay; if(!R.ready) return;
-  const w=R.from+(performance.now()-R.started), x=logAt(w);
-  for (const k of ['A','B']){ const d=D[k], s=x[k]; if(!s.v) continue;
-    if (d.vid!==s.v){ d.p.cueVideoById({videoId:s.v,startSeconds:s.t}); d.vid=s.v; continue }
-    // where this deck should be right now, from the log sample plus elapsed time
-    const want=s.t+((w-x.w)/1000)*(s.on?s.r:0);
-    if (s.on && d.state!==1 && d.state!==3) d.p.playVideo();
-    if (!s.on && d.state===1) d.p.pauseVideo();
-    setVol(k,s.vol);
-    if (s.on && d.state===1){ const err=now(k)-want;
-      if (Math.abs(err)>.25) d.p.seekTo(want,true);
-      else if (Math.abs(err)>.012 && S.Q) setRate(k,s.r+(err>0?-S.Q:S.Q)); else setRate(k,s.r) } }
-  const p=Math.min(1,(w-R.from)/(R.to-R.from)); status(`Replaying · ${Math.ceil((R.to-w)/1000)} s to go`);
-  if (w>=R.to){ // back to live: shift timers by the time the replay took so the mix continues seamlessly
-    const shift=performance.now()-R.pausedAt;
-    if (S.mix&&S.mix.start) S.mix.start+=shift; for (const k of ['A','B']) if(D[k].glide) D[k].glide.at+=shift;
-    if (S.heldUntil) S.heldUntil+=shift; S.replay=null; LOG.length=0; status('Back to the live mix');
-    for (const k of ['A','B']){ const e=queue.find(q=>q.k===D[k].qk); if(e && D[k].vid!==e.id) loadOn(k,e,k===S.active) } }
-}
-for (const b of document.querySelectorAll('[data-rw]')) b.onclick=()=>replay(+b.dataset.rw);
+
 
 /* ---------- deck readouts ---------- */
 function setTitle(k,txt){
