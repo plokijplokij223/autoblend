@@ -130,6 +130,19 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--ok);heig
 .browser{display:grid;gap:10px;grid-template-columns:280px minmax(0,1fr);margin-top:10px}
 @media(max-width:860px){.browser{grid-template-columns:minmax(0,1fr)}}
 .setcol{display:flex;flex-direction:column;gap:10px}
+.ytcta{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;min-height:56px;
+  background:linear-gradient(#3b1014,#170507);border:2px solid;border-color:#ff7a7a #3a0004 #3a0004 #ff7a7a;box-shadow:0 0 14px #ff2a2a44}
+.ytcta:hover{box-shadow:0 0 22px #ff2a2a88;background:linear-gradient(#4a1419,#1f0709)}
+.ytcta:active{border-color:#3a0004 #ff7a7a #ff7a7a #3a0004}
+.ytcta:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.yti{flex:none;width:34px;height:24px;border-radius:7px;background:linear-gradient(#ff4b4b,#d40000);box-shadow:0 0 10px #ff2a2a;position:relative}
+.yti::after{content:"";position:absolute;left:13px;top:6px;border:6px solid transparent;border-left:10px solid #fff;border-right:0}
+.ytt{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.ytt b{font:700 13px "Chakra Petch";letter-spacing:.1em;text-transform:uppercase;color:#fff}
+.ytt small{font:17px VT323;color:#ffb0b0}
+.ytcta.on{background:linear-gradient(#15301a,#071509);border-color:#9dffad #03270a #03270a #9dffad;box-shadow:0 0 12px #36ff5e44}
+.ytcta.on .yti{background:linear-gradient(#5bff7a,#0fb32f);box-shadow:0 0 10px #36ff5e}
+.ytcta.on .ytt small{color:#a6ffb6}
 .lib h3{margin:6px 0 0;font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700;text-transform:uppercase}
 .lib ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
 .lib li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:3px;align-items:center;background:#000;border:1px solid #23232f;padding:2px 2px 2px 8px}
@@ -283,11 +296,12 @@ td.ops button:focus-visible{outline:2px solid var(--y)}
 <section class="browser">
   <aside class="win lib">
     <div class="bar"><b>Library</b><i class="g"></i></div>
-    <button class="k" id="connect">Connect YouTube</button>
+    <button class="ytcta" id="connect"><span class="yti" aria-hidden="true"></span><span class="ytt"><b>Connect your YouTube</b><small>Your playlists &amp; likes</small></span></button>
     <p id="ytmsg"></p>
-    <ul id="libYT"></ul>
-    <h3>Crates</h3>
+    <h3>j3d3’s crates · open to everyone</h3>
     <ul id="libCrates"></ul>
+    <h3>Your YouTube playlists</h3>
+    <ul id="libYT"></ul>
     <h3>Saved playlist links</h3>
     <ul id="libSaved"></ul>
     <details><summary>Move BPMs and beat grids to another browser</summary>
@@ -732,9 +746,11 @@ function renderLib(){
     <button class="k" data-peek="${esc(p.list)}" data-src="${src}" title="Look inside without changing the set list" aria-label="Preview ${esc(p.title)}">◉</button>
     <button class="k" data-load="${esc(p.list)}" data-src="${src}" title="Replace the set list with this playlist">Load</button>
     ${src==='saved'?`<button class="k" data-forget="${esc(p.list)}" title="Remove from library" aria-label="Remove ${esc(p.title)}">✕</button>`:`<button class="k" data-append="${esc(p.list)}" data-src="${src}" title="Add to the end of the set list" aria-label="Add ${esc(p.title)} to the end">+</button>`}</li>`;
-  $('libYT').innerHTML = ytLists.length ? ytLists.map(p=>li(p,'yt')).join('') : '<li class="empty">Connect to see your own playlists, private ones included.</li>';
+  $('libYT').innerHTML = ytLists.length ? ytLists.map(p=>li(p,'yt')).join('') : '<li class="empty">Press Connect your YouTube above to see your own playlists, private ones and likes included.</li>';
   $('libSaved').innerHTML = saved.length ? saved.map(p=>li(p,'saved')).join('') : '<li class="empty">Paste a playlist link in the set list and it’s kept here.</li>';
-  $('connect').textContent = ytLists.length ? 'Refresh YouTube playlists' : 'Connect YouTube';
+  const cb=$('connect'), on=!!ytLists.length; cb.classList.toggle('on',on);
+  cb.querySelector('b').textContent = on ? 'YouTube connected' : 'Connect your YouTube';
+  cb.querySelector('small').textContent = on ? 'Press to refresh' : 'Your playlists & likes';
   const cr=crates();
   $('libCrates').innerHTML = cr.length ? cr.map(c=>`<li><span class="nm" title="${esc(c.title)}">${esc(c.title)}<small>${c.ids.length} tracks</small></span>
     <button class="k" data-peekc="${esc(c.id)}" title="Look inside without changing the set list" aria-label="Preview ${esc(c.title)}">◉</button>
