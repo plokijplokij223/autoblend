@@ -130,6 +130,7 @@ td.tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0;widt
 td.tt .gr{color:var(--ok);text-shadow:0 0 6px var(--ok);font-style:normal;margin-left:6px}
 td.tt a{color:var(--dim);font-size:15px;margin-left:8px}
 td.du{color:var(--dim);white-space:nowrap}
+td.ky{color:var(--ok);text-shadow:0 0 6px #b6ff2e55;white-space:nowrap}
 td input{width:72px;padding:3px 6px;font:19px VT323;color:var(--y);text-shadow:0 0 6px #ffe60066}
 .grip{all:unset;cursor:grab;color:var(--dim);font-size:18px;padding:8px 6px;touch-action:none;display:block}
 .grip:focus-visible{outline:2px solid var(--y)}
@@ -172,7 +173,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
       <div class="lcd info">
         <div class="marq"><span id="tiA">No track loaded</span></div>
         <div class="big" id="rmA">-0:00</div>
-        <div class="lrow"><span><em>bpm</em> <span id="bpA">---</span></span><span><em>pitch</em> <span id="ptA">+0.0%</span></span></div>
+        <div class="lrow"><span><em>bpm</em> <span id="bpA">---</span></span><span><em>pitch</em> <span id="ptA">+0.0%</span></span><span><em>key</em> <span id="kyA">--</span></span></div>
         <div class="lrow"><span><em>time</em> <span id="tmA">0:00</span> / <span id="duA">0:00</span></span></div>
         <div class="leds" id="ldA" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
@@ -193,7 +194,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
       <div class="lcd info">
         <div class="marq"><span id="tiB">No track loaded</span></div>
         <div class="big" id="rmB">-0:00</div>
-        <div class="lrow"><span><em>bpm</em> <span id="bpB">---</span></span><span><em>pitch</em> <span id="ptB">+0.0%</span></span></div>
+        <div class="lrow"><span><em>bpm</em> <span id="bpB">---</span></span><span><em>pitch</em> <span id="ptB">+0.0%</span></span><span><em>key</em> <span id="kyB">--</span></span></div>
         <div class="lrow"><span><em>time</em> <span id="tmB">0:00</span> / <span id="duB">0:00</span></span></div>
         <div class="leds" id="ldB" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
@@ -263,7 +264,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
     <div class="addrow">
       <textarea id="paste" placeholder="Paste YouTube video or playlist links" aria-label="YouTube links"></textarea>
       <button class="k lit" id="add">Add</button>
-      <button class="k" id="findbpm" title="Look up the BPM of every track that doesn't have one">Find BPMs</button>
+      <button class="k" id="findbpm" title="Look up the BPM and key of every track that's missing one">Find BPM + key</button>
       <button class="k" id="flow" title="Reorder what's still to play from slowest to fastest, in small steps">BPM flow</button>
       <button class="k" id="shuffle" title="Random order, but each track stays within about 3 BPM of the one before">Shuffle</button>
       <button class="k" id="clear">Clear</button>
@@ -271,7 +272,7 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
     <p id="addmsg">Drag ⋮⋮ to reorder · click a column to sort what’s still to play · ▶ plays a track next</p>
     <div class="tbl" id="tbl">
       <table>
-        <thead><tr><th style="width:30px"></th><th class="n"><button data-s="n">#</button></th><th><button data-s="title">Title</button></th><th style="width:90px"><button data-s="bpm">BPM</button></th><th class="du" style="width:64px"><button data-s="dur">Time</button></th><th style="width:70px"></th></tr></thead>
+        <thead><tr><th style="width:30px"></th><th class="n"><button data-s="n">#</button></th><th><button data-s="title">Title</button></th><th style="width:90px"><button data-s="bpm">BPM</button></th><th style="width:54px"><button data-s="key">Key</button></th><th class="du" style="width:64px"><button data-s="dur">Time</button></th><th style="width:70px"></th></tr></thead>
         <tbody id="queue"></tbody>
       </table>
     </div>
@@ -491,8 +492,42 @@ async function analyse(url){
   const buf=await fetch(url).then(r=>{ if(!r.ok) throw new Error('preview '+r.status); return r.arrayBuffer() });
   actx ??= new (window.AudioContext||window.webkitAudioContext)();
   const audio=await actx.decodeAudioData(buf);
-  return detectTempo(audio);
+  const r=await detectTempo(audio); r.chroma=await chroma(audio); return r;
 }
+/* key: measure how much of each of the 12 notes is in the preview, then find the major or minor
+   key whose typical note pattern fits best. Shown in Camelot notation as DJ software does. */
+function fft(re,im){ const n=re.length;
+  for (let i=1,j=0;i<n;i++){ let bit=n>>1; for(;j&bit;bit>>=1) j^=bit; j^=bit; if(i<j){ let t=re[i];re[i]=re[j];re[j]=t; t=im[i];im[i]=im[j];im[j]=t } }
+  for (let len=2;len<=n;len<<=1){ const ang=-2*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang), h=len>>1;
+    for (let i=0;i<n;i+=len){ let cr=1,ci=0; for (let j=0;j<h;j++){ const a=i+j,b=a+h, xr=re[b]*cr-im[b]*ci, xi=re[b]*ci+im[b]*cr;
+      re[b]=re[a]-xr; im[b]=im[a]-xi; re[a]+=xr; im[a]+=xi; const t=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=t } } } }
+async function chroma(audio){
+  const sr=11025, len=Math.floor(audio.duration*sr), oc=new OfflineAudioContext(1,len,sr), src=oc.createBufferSource();
+  src.buffer=audio; src.connect(oc.destination); src.start();
+  const x=(await oc.startRendering()).getChannelData(0), N=4096, hop=2048;
+  const win=Float64Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N)), pcOf=new Int8Array(N/2).fill(-1);
+  for (let b=1;b<N/2;b++){ const f=b*sr/N; if(f>=60&&f<=2000) pcOf[b]=((Math.round(12*Math.log2(f/440))%12)+21)%12 }
+  const c=new Float64Array(12), cb=new Float64Array(12), re=new Float64Array(N), im=new Float64Array(N);
+  for (let s=0;s+N<=len;s+=hop){ for(let i=0;i<N;i++){ re[i]=x[s+i]*win[i]; im[i]=0 } fft(re,im);
+    const fc=new Float64Array(12); let tot=0;
+    const fb=new Float64Array(12); let tb=0;
+    for (let b=1;b<N/2;b++){ const pc=pcOf[b]; if(pc<0) continue; const mg=Math.hypot(re[b],im[b]); fc[pc]+=mg; tot+=mg; if(b*sr/N<260){ fb[pc]+=mg; tb+=mg } }
+    if (tot>1e-6) for (let i=0;i<12;i++) c[i]+=fc[i]/tot;
+    if (tb>1e-6) for (let i=0;i<12;i++) cb[i]+=fb[i]/tb }
+  return {full:c,bass:cb};
+}
+// Temperley's key profiles: tested best on dance tracks here (relative major/minor can still swap, which mixes fine)
+const KMAJ=[5,2,3.5,2,4.5,4,2,4.5,2,3.5,1.5,4], KMIN=[5,2,3.5,4.5,2,4,2,4.5,3.5,2,1.5,4];
+const NOTE=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+function keyOf(cc){ const c=cc.full||cc;
+  const corr=(prof,r)=>{ let mx=0,my=0; for(let i=0;i<12;i++){ mx+=c[(i+r)%12]; my+=prof[i] } mx/=12; my/=12;
+    let sxy=0,sxx=0,syy=0; for(let i=0;i<12;i++){ const a=c[(i+r)%12]-mx, b=prof[i]-my; sxy+=a*b; sxx+=a*a; syy+=b*b } return sxy/Math.sqrt(sxx*syy||1) };
+  let best=null; for (let r=0;r<12;r++) for (const [prof,minor] of [[KMAJ,0],[KMIN,1]]){ const v=corr(prof,r); if(!best||v>best.v) best={v,r,minor} }
+  const maj=best.minor?(best.r+3)%12:best.r, num=((maj*7)%12+7)%12+1;
+  return {key:num+(best.minor?'A':'B'), name:NOTE[best.r]+(best.minor?' minor':' major'), conf:best.v};
+}
+// Camelot neighbours mix well: same key, one step round the wheel, or the relative major/minor
+function keyCompat(a,b){ if(!a||!b) return null; const na=parseInt(a), nb=parseInt(b), d=Math.min((na-nb+12)%12,(nb-na+12)%12); return d===0 || (d===1 && a.slice(-1)===b.slice(-1)) }
 async function bandEnergy(audio,type,freq,sr,hop){
   const len=Math.floor(audio.duration*sr), oc=new OfflineAudioContext(1,len,sr), src=oc.createBufferSource(); src.buffer=audio;
   const f=oc.createBiquadFilter(); f.type=type; f.frequency.value=freq; src.connect(f); f.connect(oc.destination); src.start();
@@ -527,7 +562,7 @@ async function detectTempo(audio){
 }
 function findBPM(id,force){
   const m=M(id);
-  if (!force && (m.bpm || m.bpmMiss || lookups.has(id))) return;
+  if (!force && ((m.bpm && m.key) || m.bpmMiss || lookups.has(id))) return;
   if (bpmQ.includes(id)) return;
   if (force) delete m.bpmMiss;
   bpmQ.push(id); pumpBPM();
@@ -550,27 +585,32 @@ async function lookupOne(id){
     const fold=(a,b)=>Math.min(Math.abs(a-b),Math.abs(a-2*b),Math.abs(2*a-b));
     let best=null, bestW=-1;
     for (const r of res){ const w=res.filter(x=>fold(x.bpm,r.bpm)<1).reduce((a,x)=>a+x.strength,0)+r.c.score*.3; if(w>bestW){bestW=w;best=r} }
-    if (m.bpmSrc==='tap'||m.bpmSrc==='typed') return;      // the user set it meanwhile
-    if (m.anchor!=null && m.bpm && Math.abs(m.bpm-best.bpm)>1.5) m.anchor=null;
-    m.bpm=best.bpm; m.bpmSrc=best.c.src; m.bpmRef=`${best.c.artist} – ${best.c.title}`; delete m.bpmMiss; saveMeta();
+    // key from all the previews that agreed on the tempo, added together
+    const ch={full:new Float64Array(12),bass:new Float64Array(12)};
+    res.filter(x=>fold(x.bpm,best.bpm)<1).forEach(x=>{ x.chroma.full.forEach((v,i)=>ch.full[i]+=v); x.chroma.bass.forEach((v,i)=>ch.bass[i]+=v) });
+    const k=keyOf(ch); m.key=k.key; m.keyName=k.name; m.keyRef=`${best.c.artist} – ${best.c.title}`;
+    if (m.bpmSrc!=='tap' && m.bpmSrc!=='typed'){      // never overwrite a BPM the user set
+      if (m.anchor!=null && m.bpm && Math.abs(m.bpm-best.bpm)>1.5) m.anchor=null;
+      m.bpm=best.bpm; m.bpmSrc=best.c.src; m.bpmRef=m.keyRef }
+    delete m.bpmMiss; saveMeta();
     if (sweep) sweep.found++; return;
   }
   m.bpmMiss = cs.length ? 'Found a match but couldn’t measure its tempo' : `No match on Deezer or iTunes for “${[want.artist,want.title].filter(Boolean).join(' – ')}”`;
   saveMeta();
 }
 function sweepMsg(){ if(!sweep) return; addmsg(sweep.done<sweep.total ? `Finding BPMs… ${sweep.done}/${sweep.total} checked · ${sweep.found} found` : `BPM sweep done: ${sweep.found} of ${sweep.total} found. Hover a cyan BPM to see what it was measured from.`); if(sweep.done>=sweep.total) sweep=null }
-$('findbpm').onclick=()=>{ const ids=[...new Set(queue.map(e=>e.id))].filter(id=>!M(id).bpm);
+$('findbpm').onclick=()=>{ const ids=[...new Set(queue.map(e=>e.id))].filter(id=>!M(id).bpm||!M(id).key);
   ids.forEach(id=>delete M(id).bpmMiss);
-  if(!ids.length){ addmsg('Every track in the set list already has a BPM.'); return }
+  if(!ids.length){ addmsg('Every track in the set list already has a BPM and key.'); return }
   sweep={total:ids.length,done:0,found:0}; ids.forEach(id=>findBPM(id)); sweepMsg() };
 $('flow').onclick=()=>{ const L=locked(), rest=queue.slice(L), head=queue.slice(0,L);
   let cur=M(queue[L-1]?.id||'').bpm || Math.min(...rest.map(e=>M(e.id).bpm||1e9)); const out=[], pool=rest.filter(e=>M(e.id).bpm), none=rest.filter(e=>!M(e.id).bpm);
   while (pool.length){ let bi=0, bd=1e9; pool.forEach((e,i)=>{ const d=Math.abs(M(e.id).bpm-cur); if(d<bd-.01){bd=d;bi=i} }); const [e]=pool.splice(bi,1); out.push(e); cur=M(e.id).bpm }
   queue=head.concat(out,none); S.sort=null; afterQueueChange(); addmsg(`Reordered ${out.length} tracks so each one is near the last in BPM${none.length?`; ${none.length} without a BPM are at the end`:''}.`) };
-$('dbcopy').onclick=async()=>{ const keep={}; for (const [id,m] of Object.entries(meta)) if(m.bpm||m.in||m.out) keep[id]={title:m.title,bpm:m.bpm,bpmSrc:m.bpmSrc,bpmRef:m.bpmRef,anchor:m.anchor,in:m.in,out:m.out};
+$('dbcopy').onclick=async()=>{ const keep={}; for (const [id,m] of Object.entries(meta)) if(m.bpm||m.in||m.out) keep[id]={title:m.title,bpm:m.bpm,bpmSrc:m.bpmSrc,bpmRef:m.bpmRef,key:m.key,keyName:m.keyName,anchor:m.anchor,in:m.in,out:m.out};
   const t=JSON.stringify(keep); $('dbtext').value=t; try{ await navigator.clipboard.writeText(t); $('dbmsg').textContent=`Copied ${Object.keys(keep).length} tracks.` }catch{ $('dbtext').select(); $('dbmsg').textContent='Selected below: copy it with ⌘C.' } };
 $('dbimport').onclick=()=>{ try{ const d=JSON.parse($('dbtext').value); let n=0; for (const [id,v] of Object.entries(d)){ if(!/^[\w-]{11}$/.test(id)||typeof v!=='object') continue; const m=M(id);
-    for (const k of ['title','bpm','bpmSrc','bpmRef','anchor','in','out']) if(v[k]!=null && (k!=='title'||!m.title)) m[k]=v[k]; n++ }
+    for (const k of ['title','bpm','bpmSrc','bpmRef','key','keyName','anchor','in','out']) if(v[k]!=null && (k!=='title'||!m.title)) m[k]=v[k]; n++ }
   saveMeta(); renderQueue(); $('dbmsg').textContent=`Imported ${n} tracks.` }catch{ $('dbmsg').textContent='That doesn’t look like Autoblend data.' } };
 
 /* ---------- YouTube sign-in (Google OAuth, read-only) ---------- */
@@ -656,6 +696,7 @@ function renderQueue(){
       <td class="n">${i+1}</td>
       <td class="tt" title="${esc(t)}">${esc(t)}${m.anchor!=null&&m.bpm?'<i class="gr" title="Beat grid saved">●</i>':''}<a href="https://www.beatport.com/search?q=${encodeURIComponent((m.title||'').replace(/\(.*?\)|\[.*?\]|official|video|audio|visuali[sz]er|lyrics?|hd/gi,''))}" target="_blank" rel="noopener" title="Look up the BPM on Beatport">bp</a></td>
       <td><input type="number" step="0.1" min="60" max="200" placeholder="${lookups.has(e.id)?'…':m.bpmMiss?'?':'---'}" value="${m.bpm?+(+m.bpm).toFixed(2):''}" aria-label="BPM for ${esc(t)}" data-bpm="${e.k}"${m.bpmSrc&&m.bpmSrc!=='tap'&&m.bpmSrc!=='typed'?` class="auto" title="Measured from the ${esc(m.bpmSrc)} preview of ${esc(m.bpmRef||'')}"`:m.bpmMiss?` title="${esc(m.bpmMiss)}"`:''}></td>
+      <td class="ky"${m.keyName?` title="${esc(m.keyName)}, measured from ${esc(m.keyRef||'')}"`:''}>${m.key||''}</td>
       <td class="du">${m.dur?fmt(m.dur):''}</td>
       <td class="ops"><button data-find="${e.k}" title="Look up this track's BPM again" aria-label="Look up BPM for ${esc(t)}">⌕</button><button data-go="${e.k}" title="${S.phase==='idle'?'Start the set here':'Play this next'}" aria-label="Play ${esc(t)} next">▶</button><button data-del="${e.k}" title="Remove" aria-label="Remove ${esc(t)}">✕</button></td>
     </tr>`}).join('');
@@ -699,7 +740,7 @@ tb.addEventListener('keydown',e=>{ const g=e.target.closest('.grip'); if(!g||!/^
 // sort what's still to play
 document.querySelector('thead').addEventListener('click',e=>{ const b=e.target.closest('button[data-s]'); if(!b) return;
   const key=b.dataset.s, dir=S.sort?.key===key?-S.sort.dir:1; S.sort={key,dir};
-  const val=x=>{const m=M(x.id); return key==='title'?(m.title||'~').toLowerCase():key==='bpm'?m.bpm:key==='dur'?m.dur:x.n};
+  const val=x=>{const m=M(x.id); return key==='title'?(m.title||'~').toLowerCase():key==='bpm'?m.bpm:key==='dur'?m.dur:key==='key'?(m.key?parseInt(m.key)*2+(m.key.endsWith('B')?1:0):null):x.n};
   const L=locked(), head=queue.slice(0,L), rest=queue.slice(L);
   rest.sort((a,b)=>{ const x=val(a),y=val(b); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*dir });
   queue=head.concat(rest); afterQueueChange() });
@@ -707,24 +748,29 @@ $('add').onclick=addLinks;
 /* shuffle, but keep neighbours within 3 BPM where the set list allows: a random walk through the
    tracks that only steps to a close BPM, tried many times, keeping the walk with the fewest big jumps */
 const bdist=(a,b)=>Math.min(Math.abs(a-b),Math.abs(a-2*b),Math.abs(2*a-b));
-function mixShuffle(rest,startBpm){
+function mixShuffle(rest,startBpm,startKey){
   const has=rest.filter(e=>M(e.id).bpm), none=rest.filter(e=>!M(e.id).bpm), pick=a=>a[Math.random()*a.length|0];
   for(let i=none.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[none[i],none[j]]=[none[j],none[i]]}
   let best=null;
   for (let tries=0;tries<60;tries++){
-    const pool=has.slice(), out=[]; let cur=startBpm, jumps=0, total=0;
+    const pool=has.slice(), out=[]; let cur=startBpm, ck=startKey, jumps=0, total=0, keyed=0, good=0;
     while (pool.length){
       let near = cur==null ? pool : pool.filter(e=>bdist(M(e.id).bpm,cur)<=3);
       if (!near.length){ const d=Math.min(...pool.map(e=>bdist(M(e.id).bpm,cur))); near=pool.filter(e=>bdist(M(e.id).bpm,cur)<=d+.5); jumps++ }
-      const e=pick(near); pool.splice(pool.indexOf(e),1); if(cur!=null) total+=bdist(M(e.id).bpm,cur); out.push(e); cur=M(e.id).bpm;
+      // among the close tempos, pick a key that mixes well 4 times out of 5 (not always, so it doesn't get stuck)
+      const harm=ck?near.filter(e=>keyCompat(ck,M(e.id).key)):[];
+      const e=pick(harm.length && Math.random()<.8 ? harm : near); pool.splice(pool.indexOf(e),1);
+      if (cur!=null) total+=bdist(M(e.id).bpm,cur);
+      const nk=M(e.id).key; if (ck && nk){ keyed++; if(keyCompat(ck,nk)) good++ }
+      out.push(e); cur=M(e.id).bpm; ck=nk||null;
     }
-    const score=jumps*1000+total; if(!best||score<best.score) best={out,jumps,score};
+    const score=jumps*1000+(keyed-good)*15+total; if(!best||score<best.score) best={out,jumps,score,keyed,good};
   }
-  return {list:(best?.out||[]).concat(none), jumps:best?.jumps||0, none:none.length};
+  return {list:(best?.out||[]).concat(none), jumps:best?.jumps||0, none:none.length, keyed:best?.keyed||0, good:best?.good||0};
 }
-$('shuffle').onclick=()=>{ const L=locked(), r=mixShuffle(queue.slice(L), M(queue[L-1]?.id||'').bpm);
+$('shuffle').onclick=()=>{ const L=locked(), r=mixShuffle(queue.slice(L), M(queue[L-1]?.id||'').bpm, M(queue[L-1]?.id||'').key);
   queue=queue.slice(0,L).concat(r.list); S.sort=null; afterQueueChange();
-  addmsg(`Shuffled with neighbours kept within 3 BPM${r.jumps?` (${r.jumps} bigger jump${r.jumps>1?'s':''} the set list couldn't avoid)`:''}${r.none?`. ${r.none} track${r.none>1?'s':''} without a BPM ${r.none>1?'are':'is'} shuffled at the end: press Find BPMs first to include ${r.none>1?'them':'it'}`:''}.`) };
+  addmsg(`Shuffled with neighbours kept within 3 BPM${r.keyed?`, ${r.good} of ${r.keyed} key changes harmonic`:''}${r.jumps?` (${r.jumps} bigger jump${r.jumps>1?'s':''} the set list couldn't avoid)`:''}${r.none?`. ${r.none} track${r.none>1?'s':''} without a BPM ${r.none>1?'are':'is'} shuffled at the end: press Find BPM + key first to include ${r.none>1?'them':'it'}`:''}.`) };
 $('clear').onclick=()=>{ queue = S.phase==='idle' ? [] : queue.filter(e=>e.k===S.cur||e.k===S.mix?.qk); afterQueueChange() };
 
 /* ---------- transport ---------- */
@@ -830,11 +876,11 @@ $('curves').addEventListener('keydown',e=>{ if(!/^Arrow/.test(e.key)) return; e.
 /* what the next mix will do, worked out before it starts */
 function plan(from,nextId){
   const m=M(D[from].vid||''), n=M(nextId), go=grid(from), gi=n.bpm&&n.anchor!=null;
-  if (!m.bpm || !n.bpm) return {rate:1,mode:'none',a:m.bpm,b:n.bpm};
+  if (!m.bpm || !n.bpm) return {rate:1,mode:'none',a:m.bpm,b:n.bpm,ka:m.key,kb:n.key};
   let r=m.bpm/n.bpm; for (const f of [2,.5]) if (Math.abs(m.bpm/(n.bpm*f)-1)<Math.abs(r-1)) r=m.bpm/(n.bpm*f);   // a track at half or double speed
   const pct=(r-1)*100, ok=set.sync && S.Q!==0 && Math.abs(pct)<=set.max;
   const ri=Math.sqrt(r), use=ok&&S.Q;   // meet in the middle: each track moves half the gap
-  return {rate: use?r:1, ro: use?1/ri:1, ri: use?ri:1, pct, a:m.bpm, b:n.bpm, mode: !ok?'far': go&&gi?'phase':'tempo', grids:!!(go&&gi)};
+  return {rate: use?r:1, ro: use?1/ri:1, ri: use?ri:1, pct, a:m.bpm, b:n.bpm, ka:m.key, kb:n.key, mode: !ok?'far': go&&gi?'phase':'tempo', grids:!!(go&&gi)};
 }
 function showPlan(pl){
   let h='&nbsp;';
@@ -843,6 +889,7 @@ function showPlan(pl){
         pl.mode==='phase'||pl.mode==='tempo' ? (()=>{ const sg=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
           return `${f(pl.a)} → ${f(pl.b)} · meet at ${(pl.a*pl.ro).toFixed(1)} (old ${sg((pl.ro-1)*100)}, new ${sg((pl.ri-1)*100)}) · ${pl.mode==='phase'?'beat lock':'tempo match, tap new track to lock beats'}` })() :
         `${f(pl.a)} → ${f(pl.b)} · ${pl.pct>=0?'+':''}${pl.pct.toFixed(1)}% · ${Math.abs(pl.pct)>set.max?'too far apart to match':'sync off'}`; }
+  if (pl && pl.ka && pl.kb) h+=` · key ${pl.ka}→${pl.kb} ${keyCompat(pl.ka,pl.kb)?'in key':'clash'}`;
   if ($('plan').innerHTML!==h) $('plan').innerHTML=h;
 }
 function finishMix(){
@@ -921,6 +968,7 @@ function showDecks(){
     const end=m.out&&m.out<dur?m.out:dur;
     $('rm'+k).textContent='-'+fmt(dur-t); $('tm'+k).textContent=fmt(t); $('du'+k).textContent=fmt(dur);
     $('bp'+k).textContent = m.bpm ? (m.bpm*d.rate).toFixed(1)+(m.anchor!=null?' ●':'') : '---';
+    $('ky'+k).textContent = m.key||'--';
     const pc=(d.rate-1)*100; $('pt'+k).textContent=(pc>=0?'+':'')+pc.toFixed(1)+'%';
     const sp=$('sp'+k);
     sp.querySelector('.pl').style.width = dur? (t/dur*100)+'%':'0';
@@ -979,7 +1027,7 @@ document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,sel
 const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));
 w.onmessage=tick;
 renderLib(); renderQueue(); queue.forEach(e=>fetchTitle(e.id));
-window.AB={S,D,M,queue:()=>queue,now,beatPos,set,findBPM,lookupOne,plan};   // handy for poking around in the console
+window.AB={S,D,M,queue:()=>queue,now,beatPos,set,findBPM,lookupOne,plan,keyCompat};   // handy for poking around in the console
 }
 </script>
 </body>
