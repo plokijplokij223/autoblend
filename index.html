@@ -35,9 +35,8 @@ input,select,textarea{background:var(--lcd);border:2px solid;border-color:var(--
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--a);height:28px}
 
 /* stage */
-.stage{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);grid-template-areas:"a m b"}
-@media(max-width:1180px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "m m"}}
-@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "m" "b"}}
+.stage{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a b" "m m"}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "m"}}
 #deckA{grid-area:a;--c:var(--a)}#deckB{grid-area:b;--c:var(--b)}.mixer{grid-area:m}
 .dtop{display:flex;gap:8px;flex-wrap:wrap}
 .vid{width:200px;height:200px;flex:none;background:#000;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
@@ -62,8 +61,14 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--a);heigh
 .btns .tap{grid-column:span 2}
 
 /* mixer */
-.mx{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;gap:10px;flex:1;padding-top:16px}
-.vu{position:relative;background:#0b0a12;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);min-height:220px}
+.mxh{display:grid;gap:12px;padding-top:16px;align-items:stretch;grid-template-columns:22px minmax(200px,.9fr) minmax(230px,1fr) minmax(320px,1.6fr) 22px;grid-template-areas:"va t s c vb"}
+@media(max-width:1100px){.mxh{grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 22px;grid-template-areas:"va t s vb" "va c c vb"}}
+@media(max-width:640px){.mxh{grid-template-columns:22px minmax(0,1fr) 22px;grid-template-areas:"va t vb" "va s vb" "va c vb"}}
+#vuA{grid-area:va}#vuB{grid-area:vb}.mt{grid-area:t}.ms{grid-area:s}.shapes{grid-area:c;display:flex;flex-direction:column;gap:6px}
+.shp-head{display:flex;gap:8px;align-items:baseline;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.shp-head output{color:var(--ink)}
+.tg2{grid-column:1/4;display:grid;grid-template-columns:1fr 1fr;gap:6px}.tg2 .tog{grid-column:auto}
+.vu{position:relative;background:#0b0a12;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);min-height:150px}
 .vu i{position:absolute;left:2px;right:2px;bottom:2px;height:0;background:linear-gradient(to top,var(--ok),var(--y) 70%,var(--a));
   -webkit-mask:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px)}
 .vu::after{content:attr(data-l);position:absolute;top:-2px;left:0;right:0;text-align:center;font:18px VT323;color:var(--c);text-shadow:0 0 6px var(--c);transform:translateY(-100%)}
@@ -134,12 +139,13 @@ td.ops button:hover{color:#fff}
 td.ops button:focus-visible{outline:2px solid var(--y)}
 .count{margin-left:auto;font:18px VT323;color:var(--ok);letter-spacing:0;text-shadow:0 0 6px var(--ok)}
 @media(max-width:600px){td.du,th.du,td.n,th.n{display:none}.big{font-size:44px}}
-.curves{grid-column:1/4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.curves{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+@media(max-width:420px){.curves{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .curves button{all:unset;cursor:pointer;background:#0b0a12;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:3px 3px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:13px/1 VT323;color:var(--dim);text-transform:uppercase;min-height:44px;box-sizing:border-box}
 .curves button svg{width:100%;height:24px}
 .curves button[aria-checked=true]{border-color:var(--ok);box-shadow:0 0 10px #b6ff2e66;color:var(--ok)}
 .curves button:focus-visible{outline:2px solid var(--y)}
-.cgraph{grid-column:1/4;width:100%;height:64px;background:var(--lcd);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);display:block}
+.cgraph{width:100%;height:56px;background:var(--lcd);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);display:block}
 .cg-a{stroke:var(--a);filter:drop-shadow(0 0 3px var(--a))}.cg-b{stroke:var(--b);filter:drop-shadow(0 0 3px var(--b))}
 .cg-a,.cg-b{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
 .cg-h{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
@@ -180,33 +186,6 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
     </div>
   </div>
 
-  <div class="win mixer">
-    <div class="bar"><b>Mixer</b><i class="g"></i></div>
-    <div class="mx">
-      <div class="vu" id="vuA" data-l="A" style="--c:var(--a)"><i></i></div>
-      <div class="mc">
-        <button class="k play" id="play">▶ Play</button>
-        <div class="two"><button class="k" id="mixnow" title="Start the crossfade now">Mix now</button><button class="k" id="skip" title="Cut straight to the next track">Skip ▶▶</button></div>
-        <div class="xf" aria-label="Crossfader position"><span>A</span><div class="xt"><i id="fader"></i></div><span>B</span></div>
-        <div class="lcd" id="status">Load a playlist below</div>
-        <div class="lcd" id="plan" style="padding:2px 8px">&nbsp;</div>
-      </div>
-      <div class="vu" id="vuB" data-l="B" style="--c:var(--b)"><i></i></div>
-    </div>
-    <div class="mset">
-      <label for="fade">Fade</label><input type="range" id="fade" min="4" max="40" step="1" value="16"><output id="fadeV">16s</output>
-      <span>Shape</span><output id="curveV" style="grid-column:2/4;text-align:left;color:var(--ink);text-shadow:none"></output>
-      <div class="curves" id="curves" role="radiogroup" aria-label="Crossfade shape"></div>
-      <svg class="cgraph" id="cgraph" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="50" y1="0" x2="50" y2="40" stroke="#ffffff22" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
-        <polyline class="cg-a" id="cgA"/><polyline class="cg-b" id="cgB"/><line class="cg-h" id="cgH" x1="-5" x2="-5" y1="0" y2="40"/>
-      </svg>
-      <label class="k tog"><input type="checkbox" id="sync" checked>Beat sync</label>
-      <label for="max">Max ±</label><input type="range" id="max" min="1" max="10" step="1" value="6"><output id="maxV">6%</output>
-    </div>
-    <p class="note" id="rateNote">Speed control gets checked when the first track is cued.</p>
-  </div>
-
   <div class="win deck" id="deckB">
     <div class="bar"><b>Deck B</b><i class="g"></i><span id="stB">empty</span></div>
     <div class="dtop">
@@ -226,6 +205,37 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
       <button class="k" id="outB" title="Start the fade-out here instead of near the end">Out</button>
       <span class="two" style="gap:4px"><button class="k" id="slB" title="Hold to drag this deck back" aria-label="Nudge back">◀</button><button class="k" id="fsB" title="Hold to push this deck forward" aria-label="Nudge forward">▶</button></span>
     </div>
+  </div>
+
+  <div class="win mixer">
+    <div class="bar"><b>Mixer</b><i class="g"></i></div>
+    <div class="mxh">
+      <div class="vu" id="vuA" data-l="A" style="--c:var(--a)"><i></i></div>
+      <div class="mc mt">
+        <button class="k play" id="play">▶ Play</button>
+        <div class="two"><button class="k" id="mixnow" title="Start the crossfade now">Mix now</button><button class="k" id="skip" title="Cut straight to the next track">Skip ▶▶</button></div>
+        <div class="xf" aria-label="Crossfader position"><span>A</span><div class="xt"><i id="fader"></i></div><span>B</span></div>
+      </div>
+      <div class="mc ms">
+        <div class="lcd" id="status">Load a playlist below</div>
+        <div class="lcd" id="plan" style="padding:2px 8px">&nbsp;</div>
+        <div class="mset">
+          <label for="fade">Fade</label><input type="range" id="fade" min="4" max="40" step="1" value="16"><output id="fadeV">16s</output>
+          <label for="max">Max ±</label><input type="range" id="max" min="1" max="10" step="1" value="6"><output id="maxV">6%</output>
+          <div class="tg2"><label class="k tog"><input type="checkbox" id="sync" checked>Beat sync</label><label class="k tog" title="Eases the old track down a touch before the new one starts, and rounds off the start and end of every fade"><input type="checkbox" id="gentle" checked>Gentle edges</label></div>
+        </div>
+      </div>
+      <div class="shapes">
+        <div class="shp-head"><span>Shape</span><output id="curveV"></output></div>
+        <div class="curves" id="curves" role="radiogroup" aria-label="Crossfade shape"></div>
+        <svg class="cgraph" id="cgraph" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="50" y1="0" x2="50" y2="40" stroke="#ffffff22" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
+          <polyline class="cg-a" id="cgA"/><polyline class="cg-b" id="cgB"/><line class="cg-h" id="cgH" x1="-5" x2="-5" y1="0" y2="40"/>
+        </svg>
+      </div>
+      <div class="vu" id="vuB" data-l="B" style="--c:var(--b)"><i></i></div>
+    </div>
+    <p class="note" id="rateNote">Speed control gets checked when the first track is cued.</p>
   </div>
 </section>
 
@@ -254,8 +264,8 @@ td input.auto{color:var(--b);text-shadow:0 0 6px #19f0ff66}
       <textarea id="paste" placeholder="Paste YouTube video or playlist links" aria-label="YouTube links"></textarea>
       <button class="k lit" id="add">Add</button>
       <button class="k" id="findbpm" title="Look up the BPM of every track that doesn't have one">Find BPMs</button>
-      <button class="k" id="flow" title="Reorder what's still to play so each track is close in BPM to the one before">BPM flow</button>
-      <button class="k" id="shuffle">Shuffle</button>
+      <button class="k" id="flow" title="Reorder what's still to play from slowest to fastest, in small steps">BPM flow</button>
+      <button class="k" id="shuffle" title="Random order, but each track stays within about 3 BPM of the one before">Shuffle</button>
       <button class="k" id="clear">Clear</button>
     </div>
     <p id="addmsg">Drag ⋮⋮ to reorder · click a column to sort what’s still to play · ▶ plays a track next</p>
@@ -285,7 +295,7 @@ const mkE = id => ({k:(++seq).toString(36)+Math.random().toString(36).slice(2,6)
 let queue = LS.get('queue',[]).map(x=>typeof x==='string'?mkE(x):x);   // older saves were plain ids
 let saved = LS.get('library',[]);               // playlists added by link: {list,title}
 let ytLists = LS.get('ytLists',[]);             // the signed-in account's playlists
-const set = Object.assign({fade:16,curve:'power',sync:true,max:6}, LS.get('settings',{}));
+const set = Object.assign({fade:16,curve:'power',sync:true,max:6,gentle:true}, LS.get('settings',{}));
 const S = {cur:null, active:'A', phase:'idle', mix:null, paused:false, Q:null, sort:null};
 const D = {A:mkDeck('A'), B:mkDeck('B')};
 function mkDeck(k){return {k,p:null,ready:false,vid:null,qk:null,state:-1,vol:0,rate:1,lastRate:1,clk:{t:0,at:0,raw:-1},taps:[],nudge:0,buffering:false,pre:false}}
@@ -683,9 +693,27 @@ document.querySelector('thead').addEventListener('click',e=>{ const b=e.target.c
   rest.sort((a,b)=>{ const x=val(a),y=val(b); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*dir });
   queue=head.concat(rest); afterQueueChange() });
 $('add').onclick=addLinks;
-$('shuffle').onclick=()=>{ const L=locked(), rest=queue.slice(L);
-  for(let i=rest.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[rest[i],rest[j]]=[rest[j],rest[i]]}
-  queue=queue.slice(0,L).concat(rest); S.sort=null; afterQueueChange() };
+/* shuffle, but keep neighbours within 3 BPM where the set list allows: a random walk through the
+   tracks that only steps to a close BPM, tried many times, keeping the walk with the fewest big jumps */
+const bdist=(a,b)=>Math.min(Math.abs(a-b),Math.abs(a-2*b),Math.abs(2*a-b));
+function mixShuffle(rest,startBpm){
+  const has=rest.filter(e=>M(e.id).bpm), none=rest.filter(e=>!M(e.id).bpm), pick=a=>a[Math.random()*a.length|0];
+  for(let i=none.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[none[i],none[j]]=[none[j],none[i]]}
+  let best=null;
+  for (let tries=0;tries<60;tries++){
+    const pool=has.slice(), out=[]; let cur=startBpm, jumps=0, total=0;
+    while (pool.length){
+      let near = cur==null ? pool : pool.filter(e=>bdist(M(e.id).bpm,cur)<=3);
+      if (!near.length){ const d=Math.min(...pool.map(e=>bdist(M(e.id).bpm,cur))); near=pool.filter(e=>bdist(M(e.id).bpm,cur)<=d+.5); jumps++ }
+      const e=pick(near); pool.splice(pool.indexOf(e),1); if(cur!=null) total+=bdist(M(e.id).bpm,cur); out.push(e); cur=M(e.id).bpm;
+    }
+    const score=jumps*1000+total; if(!best||score<best.score) best={out,jumps,score};
+  }
+  return {list:(best?.out||[]).concat(none), jumps:best?.jumps||0, none:none.length};
+}
+$('shuffle').onclick=()=>{ const L=locked(), r=mixShuffle(queue.slice(L), M(queue[L-1]?.id||'').bpm);
+  queue=queue.slice(0,L).concat(r.list); S.sort=null; afterQueueChange();
+  addmsg(`Shuffled with neighbours kept within 3 BPM${r.jumps?` (${r.jumps} bigger jump${r.jumps>1?'s':''} the set list couldn't avoid)`:''}${r.none?`. ${r.none} track${r.none>1?'s':''} without a BPM ${r.none>1?'are':'is'} shuffled at the end: press Find BPMs first to include ${r.none>1?'them':'it'}`:''}.`) };
 $('clear').onclick=()=>{ queue = S.phase==='idle' ? [] : queue.filter(e=>e.k===S.cur||e.k===S.mix?.qk); afterQueueChange() };
 
 /* ---------- transport ---------- */
@@ -748,7 +776,7 @@ function beginMix(){
     pos = gi.anchor + (n+ph)*spb + .15*rate;   // the player takes a moment to start
   }
   setRate(to,rate,true); di.p.seekTo(pos,true); setVol(to,0); di.p.playVideo();
-  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,ctl,avg,acc:0,last:0,qk:e.k};
+  S.mix={from,to,start:0,len:set.fade*1000,ideal:rate,ctl,avg,acc:0,last:0,qk:e.k,outBase:D[from].vol||100};
   S.phase='mixing'; status(`Mixing into ${to}${ctl?' · beat lock':avg?' · tempo match':go&&gi&&set.sync?' · on the beat':''}`); renderQueue();
 }
 /* crossfade shapes: each gives [outgoing, incoming] gain for progress p from 0 to 1 */
@@ -762,13 +790,18 @@ const CURVES=[
   {id:'early', name:'Early in', f:p=>[Math.cos(p*H)**2,Math.sin(cl(p*2)*H)]},
   {id:'slow',  name:'Slow burn',f:p=>[1-p**3,p**3]},
   {id:'cut',   name:'Quick cut',f:p=>[1-ss((p-.42)/.16),ss((p-.42)/.16)]},
+  {id:'velvet',name:'Velvet',   f:p=>{const v=ss(ss(p));return [1-v,v]}},
+  {id:'cos2',  name:'Soft linear',f:p=>[Math.cos(p*H)**2,Math.sin(p*H)**2]},
+  {id:'tail',  name:'Long tail',f:p=>[Math.sqrt(1-ss(p)),ss(p/.5)]},
+  {id:'swell', name:'Swell',    f:p=>[1-ss((p-.5)/.5),ss(p)**1.6]},
 ];
 const curveOf=()=>CURVES.find(c=>c.id===set.curve)||CURVES[0];
-function curve(p){ const [o,i]=curveOf().f(cl(p)); return [o*100,i*100] }
+const eff=c=>p=>{ let [o,i]=c.f(cl(p)); if(set.gentle){ i*=ss(p/.3); o*=ss((1-p)/.15) } return [o,i] };
+function curve(p){ const [o,i]=eff(curveOf())(p); return [o*100,i*100] }
 const pts=(f,j,h=40)=>Array.from({length:41},(_,n)=>{const p=n/40;return `${(p*100).toFixed(1)},${(h-1-f(p)[j]*(h-2)).toFixed(1)}`}).join(' ');
 function drawCurves(){
-  $('curves').innerHTML=CURVES.map(c=>`<button role="radio" aria-checked="${c.id===set.curve}" data-c="${c.id}" title="${c.name}"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline class="cg-a" points="${pts(c.f,0)}"/><polyline class="cg-b" points="${pts(c.f,1)}"/></svg>${c.name}</button>`).join('');
-  const c=curveOf(); $('cgA').setAttribute('points',pts(c.f,0)); $('cgB').setAttribute('points',pts(c.f,1)); $('curveV').textContent=c.name;
+  $('curves').innerHTML=CURVES.map(c=>`<button role="radio" aria-checked="${c.id===set.curve}" data-c="${c.id}" title="${c.name}"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline class="cg-a" points="${pts(eff(c),0)}"/><polyline class="cg-b" points="${pts(eff(c),1)}"/></svg>${c.name}</button>`).join('');
+  const c=curveOf(); $('cgA').setAttribute('points',pts(eff(c),0)); $('cgB').setAttribute('points',pts(eff(c),1)); $('curveV').textContent=c.name;
 }
 $('curves').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return; set.curve=b.dataset.c; LS.set('settings',set); drawCurves(); b.blur(); $('curves').querySelector(`[data-c="${set.curve}"]`)?.focus() });
 $('curves').addEventListener('keydown',e=>{ if(!/^Arrow/.test(e.key)) return; e.preventDefault(); const i=CURVES.findIndex(c=>c.id===set.curve), n=(i+(/Right|Down/.test(e.key)?1:-1)+CURVES.length)%CURVES.length; set.curve=CURVES[n].id; LS.set('settings',set); drawCurves(); $('curves').querySelector(`[data-c="${set.curve}"]`).focus() });
@@ -805,6 +838,9 @@ function tick(){
         const mixAt = end - set.fade*d.rate - .5;
         const ni=nextIdx(), o=D[other(a)];
         if (ni>=0 && t>mixAt-15 && !o.pre && !o.buffering && o.state!==1 && o.state!==3 && o.qk===queue[ni].k){ o.buffering=true; setVol(other(a),0); o.p.playVideo() }
+        // ease the old track down a touch (4%) over the 4 seconds before the new one starts
+        if (set.gentle && ni>=0 && t>mixAt-4 && t<mixAt) setVol(a, 100-4*ss((t-mixAt+4)/4));
+        else if (d.vol<100 && !(ni>=0 && t>=mixAt)) setVol(a, d.vol+1);
         if (ni>=0 && t>=mixAt) beginMix();
         else status(ni>=0 ? `Next mix in ${fmt(mixAt-t)}` : 'Last track in the set');
         showPlan(ni>=0 ? plan(a,queue[ni].id) : null);
@@ -813,7 +849,7 @@ function tick(){
     if (S.phase==='mixing'){
       const x=S.mix, di=D[x.to], dO=D[x.from];
       const p = x.start ? (performance.now()-x.start)/x.len : 0;
-      const [vo,vi]=curve(p); setVol(x.from,vo); setVol(x.to,vi);
+      const [vo,vi]=curve(p); setVol(x.from,vo*x.outBase/100); setVol(x.to,vi);
       // keep the kicks together: YouTube may only offer coarse speeds, so pick between the two
       // nearest to the ideal one depending on whether the new track is ahead or behind
       let r=x.ideal;
@@ -905,7 +941,7 @@ function flash(id,txt){ const b=$(id), o=b.textContent; b.textContent=txt; setTi
 function bindSet(id,key,fmtv){ const e=$(id); if(e.type==='checkbox') e.checked=set[key]; else e.value=set[key];
   const up=()=>{ set[key]= e.type==='checkbox'?e.checked: e.type==='range'?+e.value:e.value; if(fmtv)$(id+'V').textContent=fmtv(set[key]); LS.set('settings',set) };
   e.addEventListener('input',up); e.addEventListener('change',up); up() }
-bindSet('fade','fade',v=>v+'s'); drawCurves(); bindSet('sync','sync'); bindSet('max','max',v=>v+'%');
+bindSet('fade','fade',v=>v+'s'); drawCurves(); bindSet('sync','sync'); bindSet('gentle','gentle'); $('gentle').addEventListener('change',()=>drawCurves()); bindSet('max','max',v=>v+'%');
 document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,select,button')) return; if(e.code==='Space'){e.preventDefault();play()} });
 
 /* a worker-driven clock keeps fades smooth even when the tab is in the background */
