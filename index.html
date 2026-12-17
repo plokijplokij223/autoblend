@@ -34,7 +34,7 @@ input[type=range]::-moz-range-track{height:8px;background:#05070c;border:1px sol
 input[type=range]::-moz-range-thumb{width:16px;height:26px;background:linear-gradient(90deg,#8a6a12,#ffd23d 45%,#a57b12);border:1px solid #2a1f00;border-radius:0}
 /* top bar */
 .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:linear-gradient(#262c3c,#141823);border:2px solid;border-color:#7d87a5 var(--lo) var(--lo) #7d87a5;box-shadow:0 0 0 1px #000}
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:22px;padding-left:14px}
 .bolt{width:44px;height:44px;flex:none;background:#000;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);position:relative}
 .bolt::after{content:"";position:absolute;inset:6px 10px;background:linear-gradient(#ffe98a,#ffb21e);clip-path:polygon(55% 0,10% 58%,45% 58%,32% 100%,90% 38%,55% 38%,70% 0);filter:drop-shadow(0 0 4px #ffb21e)}
 .logo{margin:0;font:400 clamp(28px,3.4vw,40px)/1 var(--pix);letter-spacing:.42em;color:#ffcf4a;text-shadow:0 0 6px #ffb21e99,0 0 16px #ff8a0055}
@@ -102,7 +102,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;background:linear-gra
 .cg-h{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .shp-head{text-align:center;font:17px/1 var(--pix);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);padding-top:3px}
 .bar output{color:var(--ink);letter-spacing:.1em}
-.curves{display:grid;grid-auto-flow:column;grid-auto-columns:62px;gap:5px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.curves{display:grid;grid-auto-flow:column;grid-template-rows:40px 40px;grid-auto-columns:62px;gap:5px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
 .curves button{all:unset;cursor:pointer;scroll-snap-align:start;background:#05070a;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);height:40px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .curves button svg{width:100%;height:30px}
 .curves button[aria-checked=true]{border-color:var(--ok);box-shadow:0 0 8px #3dff5a88}
@@ -209,7 +209,11 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
 .btabs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}
 .btabs .k,#bsort{min-height:40px}
 #bsort{font-size:17px;padding:5px}
-.sform{display:flex;gap:5px;flex:1 1 260px}.sform input{flex:1}.sform[hidden]{display:none}
+.sform{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%}.sform input{flex:1 1 200px}.sform[hidden]{display:none}
+.smode{display:flex;gap:0}.smode .k{min-height:44px}
+.k.yt{display:flex;align-items:center;gap:7px}.ytlogo{width:22px;height:15px;border-radius:4px;background:#c4302b;position:relative;flex:none}.ytlogo::after{content:"";position:absolute;left:8px;top:4px;border:solid transparent;border-width:3.5px 0 3.5px 6px;border-left-color:#fff}
+.k.yt[aria-checked=true]{background:linear-gradient(#ff5a50,#c4302b);color:#fff;border-color:#ffb0aa #6a0f0a #6a0f0a #ffb0aa;box-shadow:0 0 12px #ff3b3088}.k.yt[aria-checked=true] .ytlogo{background:#fff}.k.yt[aria-checked=true] .ytlogo::after{border-left-color:#c4302b}
+.sform.ytm #sq{border-color:#c4302b;box-shadow:0 0 8px #ff3b3055}.sform.ytm #sgo{background:linear-gradient(#ff5a50,#c4302b);color:#fff;border-color:#ffb0aa #6a0f0a #6a0f0a #ffb0aa;box-shadow:0 0 12px #ff3b3088}
 .bgroup[hidden]{display:none}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:460px;overflow:auto;padding:2px}
 .tiles[hidden]{display:none}
@@ -224,6 +228,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
 .pop b{display:block;font:21px var(--pix);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .pop p{margin:0 0 12px;font-size:15px;line-height:1.45}
 .popbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.foot .sub{margin:0 0 6px}
 .foot{margin:12px 0 0;text-align:center;font:20px var(--pix);color:var(--dim)}
 .foot a{color:var(--ok);text-shadow:0 0 6px #3dff5a66;text-decoration:none;border-bottom:1px dotted #3dff5a88}
 #hidden{position:absolute;width:200px;height:200px;left:-9999px;top:0}
@@ -247,10 +252,9 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
 <body>
 <div class="wrap">
 <header class="topbar">
-  <div class="brand"><span class="bolt" aria-hidden="true"></span><div><h1 class="logo">AUTOBLEND <span class="by" id="by">by j3d3</span></h1><div class="sub">Winamp 2.x pro DJ rack · YouTube crossfade console</div></div></div>
+  <div class="brand"><span class="bolt" aria-hidden="true"></span><div><h1 class="logo">AUTOBLEND <span class="by" id="by">by j3d3</span></h1></div></div>
   <div class="topright">
     <canvas id="topviz" width="400" height="56" aria-hidden="true"></canvas>
-    <div class="pill" id="fxstate"><i></i>FX: OFF</div>
     <div class="sess"><small>Session</small><b id="sess">00:00:00</b></div>
   </div>
 </header>
@@ -337,7 +341,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
     <div class="fxb" id="fxb" aria-label="Effects"></div>
     <canvas id="viz" width="300" height="128" aria-hidden="true"></canvas>
     <label class="vlev">FX level<input type="range" id="fxvol" min="0" max="100" value="45" aria-label="FX level"></label>
-    <div class="fxc2"><select id="fxbars" aria-label="Effect length"><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option></select><button class="k" id="fxstop" title="Fade every effect out">Stop FX</button></div>
+    <div class="fxc2"><select id="fxbars" aria-label="Effect length"><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option></select><button class="k" id="fxstop" title="Fade every effect out">Stop FX</button></div>
   </div>
   <p class="note" id="rateNote">Speed control gets checked when the first track is cued.</p>
 </section>
@@ -377,8 +381,6 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
         <label for="paste" class="plabel">Paste YouTube link:</label>
         <textarea id="paste" placeholder="Video or playlist links" aria-label="YouTube links"></textarea>
         <button class="k" id="add">Add URL</button>
-        <button class="k" id="findbpm" title="Look up the BPM and key of every track that's missing one">Find BPM</button>
-        <button class="k" id="flow" title="Reorder what's still to play from slowest to fastest, in small steps">BPM flow</button>
         <button class="k" id="shuffle" title="Random order, but each track stays within about 3 BPM of the one before">⤨ Shuffle</button>
         <button class="k" id="clear">Clear</button>
         <button class="k" id="share" title="Copy a link to this set list, with BPMs, keys and beat grids, to send to someone">⇪ Share set</button>
@@ -395,8 +397,9 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
         <button class="qmark" id="sq2" aria-label="How search works" title="How search works">?</button>
         <span class="bgroup" id="bgroup" hidden role="group" aria-label="Group by"><button class="k on" data-g="artist" aria-pressed="true">Artist</button><button class="k" data-g="year" aria-pressed="false">Year</button><button class="k" data-g="label" aria-pressed="false">Label</button><button class="k" data-g="" aria-pressed="false">All</button></span>
         <select id="bsort" aria-label="Sort this list"><option value="">Sort: as listed</option><option value="artist">Artist A–Z</option><option value="title">Title A–Z</option><option value="bpm">BPM</option></select>
+        <button class="k" id="bshuf" title="Mix up the order of this list">⤨ Shuffle</button>
         <button class="k" id="brand" title="Add 10 random tracks from this list to the end of the set list">+10 random</button>
-        <form class="sform" id="sform" hidden><input id="sq" type="search" placeholder="Search YouTube" aria-label="Search YouTube"><button class="k lit">Search</button></form>
+        <form class="sform" id="sform" hidden><span class="smode" role="radiogroup" aria-label="Search where"><button type="button" class="k on" id="smLib" role="radio" aria-checked="true" title="Search every track already in Autoblend: free and instant">▤ Library</button><button type="button" class="k yt" id="smYt" role="radio" aria-checked="false" title="Search all of YouTube: 10 a day"><i class="ytlogo" aria-hidden="true"></i>YouTube</button></span><input id="sq" type="search" aria-label="Search"><button class="k lit" id="sgo">Search</button></form>
       </div>
       <div class="tiles big" id="schips"></div>
       <div class="tiles" id="btiles" hidden></div>
@@ -410,7 +413,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
     </div>
   </div>
 </section>
-<footer class="foot">🎮 More from j3d3: <a href="https://j3d3.itch.io" target="_blank" rel="noopener">j3d3.itch.io</a> · <a href="https://spawn.co/@j3d3/bloq" target="_blank" rel="noopener">BLOQ (Puzzle Arcade Game)</a></footer>
+<footer class="foot"><div class="sub">Winamp 2.x pro DJ rack · YouTube crossfade console</div>🎮 More from j3d3: <a href="https://j3d3.itch.io" target="_blank" rel="noopener">j3d3.itch.io</a> · <a href="https://spawn.co/@j3d3/bloq" target="_blank" rel="noopener">BLOQ (Puzzle Arcade Game)</a></footer>
 <div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
   <b id="popT"></b><p id="popB"></p>
   <div class="popbtns"><button class="ytcta mini" id="popConn"><span class="yti" aria-hidden="true"></span><span class="ytt"><b>Connect YouTube</b></span></button><button class="k" id="popX">Close</button></div>
@@ -738,11 +741,11 @@ async function lookupOne(id){
   saveMeta();
 }
 function sweepMsg(){ if(!sweep) return; addmsg(sweep.done<sweep.total ? `Finding BPMs… ${sweep.done}/${sweep.total} checked · ${sweep.found} found` : `BPM sweep done: ${sweep.found} of ${sweep.total} found. Hover a cyan BPM to see what it was measured from.`); if(sweep.done>=sweep.total) sweep=null }
-$('findbpm').onclick=()=>{ const ids=[...new Set(queue.map(e=>e.id))].filter(id=>!M(id).bpm||!M(id).key);
+const _findAll=()=>{ const ids=[...new Set(queue.map(e=>e.id))].filter(id=>!M(id).bpm||!M(id).key);
   ids.forEach(id=>delete M(id).bpmMiss);
   if(!ids.length){ addmsg('Every track in the set list already has a BPM and key.'); return }
   sweep={total:ids.length,done:0,found:0}; ids.forEach(id=>findBPM(id)); sweepMsg() };
-$('flow').onclick=()=>{ const L=locked(), rest=queue.slice(L), head=queue.slice(0,L);
+const _flow=()=>{ const L=locked(), rest=queue.slice(L), head=queue.slice(0,L);
   let cur=M(queue[L-1]?.id||'').bpm || Math.min(...rest.map(e=>M(e.id).bpm||1e9)); const out=[], pool=rest.filter(e=>M(e.id).bpm), none=rest.filter(e=>!M(e.id).bpm);
   while (pool.length){ let bi=0, bd=1e9; pool.forEach((e,i)=>{ const d=Math.abs(M(e.id).bpm-cur); if(d<bd-.01){bd=d;bi=i} }); const [e]=pool.splice(bi,1); out.push(e); cur=M(e.id).bpm }
   queue=head.concat(out,none); S.sort=null; afterQueueChange(); addmsg(`Reordered ${out.length} tracks so each one is near the last in BPM${none.length?`; ${none.length} without a BPM are at the end`:''}.`) };
@@ -924,6 +927,7 @@ function pickSug(i){ const c=SUG[i]; if(!c) return; for (const b of $('schips').
   $('schips').classList.remove('big');
   showBrowse(c.tracks.map(([id])=>({id})),c.name); c.tracks.slice(0,6).forEach(([id])=>findBPM(id)) }
 $('schips').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(b) pickSug(+b.dataset.sug) });
+$('bshuf').onclick=()=>{ if(!browseItems.length) return; const a=browseItems; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} $('bsort').value=''; a.slice(0,60).forEach(id=>fetchTitle(id)); renderBrowse() };
 $('brand').onclick=()=>{ if(!browseItems.length) return; const pool=browseItems.slice();
   for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   const pick=pool.slice(0,10); pick.forEach(id=>queue.push(mkE(id))); afterQueueChange(); pick.forEach(id=>findBPM(id)); addmsg(`Added 10 random tracks from ${esc($('bcount').textContent)}.`) };
@@ -931,9 +935,23 @@ $('brand').onclick=()=>{ if(!browseItems.length) return; const pool=browseItems.
 const SEARCH_CAP=10, today=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() };
 const searchesLeft=()=>{ const c=LS.get('searches',{}); return c.day===today()?Math.max(0,SEARCH_CAP-c.n):SEARCH_CAP };
 function useSearch(){ const c=LS.get('searches',{}); const n=(c.day===today()?c.n:0)+1; LS.set('searches',{day:today(),n}); showLeft(); if(SEARCH_CAP-n===5) explain('five',false) }
-function showLeft(){ $('sq').placeholder=`Search YouTube · ${searchesLeft()} of ${SEARCH_CAP} searches left today` }
+let sMode='lib';
+function showLeft(){ $('sq').placeholder= sMode==='yt' ? `Search all of YouTube · ${searchesLeft()} of ${SEARCH_CAP} left today` : 'Search Autoblend’s library · artist or title'; $('sgo').textContent=sMode==='yt'?'Search YouTube':'Search' }
+function setSMode(m){ sMode=m; $('smLib').classList.toggle('on',m==='lib'); $('smLib').setAttribute('aria-checked',m==='lib'); $('smYt').setAttribute('aria-checked',m==='yt'); $('sform').classList.toggle('ytm',m==='yt'); showLeft(); $('sq').focus(); if(m==='lib'&&$('sq').value.trim()) localSearch($('sq').value.trim()) }
+$('smLib').onclick=()=>setSMode('lib'); $('smYt').onclick=()=>setSMode('yt');
+/* library search: every track Autoblend knows about (Suggested, crates, your set lists), matched word by word, no YouTube search used */
+async function localSearch(q){
+  if (!SUG){ await loadSuggested(); setTab('search') }
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits=Object.keys(meta).filter(id=>{ const m=meta[id]; if(!m||!m.title) return false; const h=(m.title+' '+(m.artist||'')+' '+(m.ch||'')).toLowerCase(); return words.every(w=>h.includes(w)) });
+  hits.sort((a,b)=>(meta[a].title||'').localeCompare(meta[b].title||''));
+  showBrowse(hits.slice(0,300).map(id=>({id})),`Library: ${q}`);
+  if (!hits.length) $('bmsg').innerHTML='Nothing in the library matches. Try <b>YouTube</b> search to look further.';
+}
+let lsT=0; $('sq').addEventListener('input',()=>{ if(sMode!=='lib') return; clearTimeout(lsT); const q=$('sq').value.trim(); if(q.length>1) lsT=setTimeout(()=>localSearch(q),250) });
 showLeft();
 $('sform').onsubmit=e=>{ e.preventDefault(); const q=$('sq').value.trim(); if(!q) return;
+  if (sMode==='lib'){ localSearch(q); return }
   if (!searchesLeft()){ explain('none',false); return }
   runSearch(q) };
 // searches go through Autoblend's own middleman, which holds the YouTube key privately and allows 10 a day each
@@ -1349,7 +1367,10 @@ document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,sel
    delay, timed to the playing track's BPM and started on its next beat when the grid is known.
    Everything passes a gentle low-pass and compressor so nothing comes out sharp. */
 const FXS=[{id:'rise',name:'Wind up',g:'air'},{id:'fall',name:'Wind down',g:'air'},{id:'tide',name:'Tide',g:'air'},{id:'swell',name:'Swell',g:'tone'},
-  {id:'shimmer',name:'Shimmer',g:'tone'},{id:'dub',name:'Dub echo',g:'echo'},{id:'space',name:'Space echo',g:'echo'},{id:'boom',name:'Sub boom',g:'low'}];
+  {id:'shimmer',name:'Shimmer',g:'tone'},{id:'dub',name:'Dub echo',g:'echo',mod:1},{id:'space',name:'Space echo',g:'echo',mod:1}];
+/* the two echoes make no sound of their own: switched on, they send whatever effects are playing (and any you start) into that echo */
+let echoMode=null; const fxSends=[];
+const ECHO={dub:{t:.75,fb:.6,tone:1800},space:{t:1,fb:.7,tone:1300}};
 let fx=null;
 function fxCtx(){
   if (fx){ if(fx.c.state==='suspended') fx.c.resume(); return fx }
@@ -1374,7 +1395,17 @@ function fxCtx(){
 const shape=(fn,n=96)=>Float32Array.from({length:n},(_,i)=>Math.max(1e-4,fn(i/(n-1))));
 const mtof=m=>440*2**((m-69)/12);
 let fxCur=[]; const fxLive={};
-function fxVoice(f,send){ const g=f.c.createGain(); g.gain.value=0; fxCur.push(g); g.connect(f.dry); if(send){ const s=f.c.createGain(); s.gain.value=send; g.connect(s); s.connect(f.echo) } return g }
+function fxVoice(f,send){ const g=f.c.createGain(); g.gain.value=0; fxCur.push(g); g.connect(f.dry); const s=f.c.createGain(); s.base=send||0; s.gain.value=s.base+(echoMode?.7:0); g.connect(s); s.connect(f.echo); fxSends.push(s); if(fxSends.length>64) fxSends.shift(); return g }
+function applyEcho(){
+  const b=document.querySelector(`#fxb [data-fx="dub"]`), b2=document.querySelector(`#fxb [data-fx="space"]`);
+  b?.classList.toggle('on',echoMode==='dub'); b2?.classList.toggle('on',echoMode==='space');
+  if (!fx) return; const f=fx, t=f.c.currentTime, {beat}=fxTiming();
+  b?.style.setProperty('--beat',beat.toFixed(3)+'s'); b2?.style.setProperty('--beat',beat.toFixed(3)+'s');
+  for (const s of fxSends) s.gain.setTargetAtTime(s.base+(echoMode?.7:0),t,.15);
+  const live=Object.values(fxLive), end=Math.max(t+1,...live.map(x=>x.end));
+  if (echoMode){ const e=ECHO[echoMode]; fxEcho(f,t,beat*e.t,e.fb,e.tone,end-t) }
+  else { f.fb.gain.cancelScheduledValues(t); f.fb.gain.setValueAtTime(f.fb.gain.value,t); f.fb.gain.linearRampToValueAtTime(live.length?.35:0,t+1); if(live.length) f.fb.gain.linearRampToValueAtTime(0,end) }
+}
 function fxNoise(f,sec){ const b=f.c.createBuffer(1,Math.max(1,f.c.sampleRate*sec|0),f.c.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const n=f.c.createBufferSource(); n.buffer=b; return n }
 function fxTiming(){
   const d=D[S.active], m=M(d.vid||''), bpm=(m.bpm||124)*(d.rate||1), beat=60/bpm;
@@ -1400,6 +1431,7 @@ function stopOne(id){
   delete fxLive[id]; const b=document.querySelector(`#fxb [data-fx="${id}"]`); b?.classList.remove('on'); b?.style.removeProperty('--p');
 }
 function playFx(id){
+  if (FXS.find(x=>x.id===id)?.mod){ echoMode=echoMode===id?null:id; fxCtx(); applyEcho(); return }
   if (fxLive[id]){ stopOne(id); return }      // pressing a lit effect fades just that one out
   fxCur=[];
   const f=fxCtx(), {beat,bar,wait}=fxTiming(), bars=+set.fxBars||4, L=bars*bar, T=f.c.currentTime+wait+.02, c=f.c;
@@ -1419,23 +1451,10 @@ function playFx(id){
     if (id==='swell'){ lp.frequency.setValueCurveAtTime(shape(p=>300+2300*Math.sin(Math.PI*Math.min(1,p/.85)*.5)**2*(1-ss((p-.8)/.2)*.7)),T,L); v.gain.setValueCurveAtTime(shape(p=>.07*ss(p/.75)*(1-ss((p-.75)/.25))),T,L) }
     else { lp.frequency.value=4500; v.gain.setValueCurveAtTime(shape(p=>.045*ss(p/.4)*(1-ss((p-.55)/.45))),T,L) }
   }
-  if (id==='dub'||id==='space'){
-    const v=fxVoice(f,1), bpf=c.createBiquadFilter(); bpf.type='bandpass'; bpf.frequency.value=id==='dub'?900:650; bpf.Q.value=.9; bpf.connect(v);
-    const hits=id==='dub'?[0]:[0,2*beat];
-    for (const h of hits) for (const m of fxChord().slice(0,4)){ const o=c.createOscillator(); o.type='triangle'; o.frequency.value=mtof(m+12); o.connect(bpf); o.start(T+h); o.stop(T+h+.4); stop.push(o) }
-    for (const h of hits){ v.gain.setValueAtTime(0,T+h); v.gain.linearRampToValueAtTime(.16,T+h+.012); v.gain.setTargetAtTime(0,T+h+.03,.07) }
-    if (id==='dub') fxEcho(f,T,beat*.75,.62,1800,L);
-    else { fxEcho(f,T,beat,.7,1500,L); f.dlp.frequency.exponentialRampToValueAtTime(500,T+L) }
-  }
-  if (id==='boom'){
-    const o=c.createOscillator(), v=fxVoice(f,0); o.type='sine'; o.connect(v);
-    o.frequency.setValueAtTime(95,T); o.frequency.exponentialRampToValueAtTime(36,T+1.6);
-    v.gain.setValueAtTime(0,T); v.gain.linearRampToValueAtTime(.55,T+.04); v.gain.setTargetAtTime(0,T+.25,.7);
-    o.start(T); o.stop(T+4); stop.push(o);
-  }
+  if (echoMode){ const e=ECHO[echoMode]; fxEcho(f,T,beat*e.t,e.fb,e.tone,L) }
   const b=document.querySelector(`#fxb [data-fx="${id}"]`); b?.classList.add('on'); b?.style.setProperty('--beat',beat.toFixed(3)+'s');
   // stays lit until the sound and its echo/reverb tail have died away
-  fxLive[id]={voices:fxCur, nodes:stop, start:T, end:T+(id==='boom'?2.5:L), tail:(id==='dub'||id==='space')?bar*1.5:1.5, echo:id==='dub'||id==='space'};
+  fxLive[id]={voices:fxCur, nodes:stop, start:T, end:T+L, tail:echoMode?bar*1.5:1.5, echo:!!echoMode};
   fx.live=(fx.live||[]).concat(stop);
 }
 $('fxb').innerHTML=FXS.map(x=>`<button class="fx ${x.g}" data-fx="${x.id}">${x.name}</button>`).join('');
@@ -1464,7 +1483,7 @@ $('fxstop').onclick=()=>{ if(!fx) return; const t=fx.c.currentTime, g=fx.master.
   g.cancelScheduledValues(t); g.setValueAtTime(v,t); g.linearRampToValueAtTime(0,t+1.2); fx.fb.gain.cancelScheduledValues(t); fx.fb.gain.setValueAtTime(0,t+1.2);
   setTimeout(()=>{ for(const n of fx.live||[]) try{n.stop()}catch{} fx.live=[]; g.setValueAtTime((set.fxVol??45)/100*.8,fx.c.currentTime) },1300);
   for (const id of Object.keys(fxLive)) delete fxLive[id];
-  for (const b of document.querySelectorAll('#fxb .on')){ b.classList.remove('on'); b.style.removeProperty('--p') } };
+  for (const b of document.querySelectorAll('#fxb .on')){ b.classList.remove('on'); b.style.removeProperty('--p') } echoMode=null; };
 $('fxvol').value=set.fxVol??45; $('fxbars').value=set.fxBars||4;
 $('fxvol').addEventListener('input',()=>{ set.fxVol=+$('fxvol').value; LS.set('settings',set); if(fx) fx.master.gain.setTargetAtTime(set.fxVol/100*.8,fx.c.currentTime,.05) });
 $('fxbars').addEventListener('change',()=>{ set.fxBars=+$('fxbars').value; LS.set('settings',set) });
@@ -1527,7 +1546,6 @@ function drawTop(){
   const live=['A','B'].map(k=>D[k].state===1?D[k].vol/100:0), lvl=Math.max(...live);
   for (let i=0;i<n;i++){ const wob=lvl? (.45+.55*Math.abs(Math.sin(t/180+i*1.7)*Math.sin(t/410+i*.6))) : 0, h=Math.round(lvl*wob*H/6)*6;
     tvPk[i]=Math.max(tvPk[i]-.6,h); tx.fillStyle=i%2?'#18d23e':'#3dff5a'; for(let y=0;y<h;y+=6) tx.fillRect(i*bw+1,H-y-4,bw-3,4); tx.fillStyle='#c6ff2a'; tx.fillRect(i*bw+1,H-tvPk[i]-6,bw-3,2) }
-  const on=typeof fxLive!=='undefined' && Object.keys(fxLive).length>0, p=$('fxstate'); if(p.classList.contains('on')!==on){ p.classList.toggle('on',on); p.lastChild.textContent=on?'FX: ON':'FX: OFF' }
   requestAnimationFrame(drawTop);
 }
 requestAnimationFrame(drawTop);
