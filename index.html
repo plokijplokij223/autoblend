@@ -44,8 +44,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;background:linear-gra
 .sub{font:16px/1 var(--pix);letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin-top:4px}
 .topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hbtns{display:flex;flex-direction:column;gap:4px}.k.hb{min-height:0;padding:4px 10px;font-size:17px;letter-spacing:.14em}.k.hb.lit{color:#001806}
-.sleep{left:50%;right:auto;bottom:auto;top:84px;transform:translateX(-50%);width:min(300px,calc(100vw - 24px));animation:none}
-.sleep .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.sleep .opts .k{min-height:38px;font-size:18px;padding:4px}.sleep .opts .k.wide{grid-column:span 3}
+.sleep{left:50%;right:auto;bottom:auto;top:84px;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));animation:none;z-index:85}
+.sleep .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.sleep .opts .k{min-height:36px;font-size:17px;padding:3px;letter-spacing:.04em;white-space:nowrap}.sleep .opts .k.wide{grid-column:span 4}
 #vis{position:fixed;inset:0;z-index:90;background:#000;overflow:hidden;cursor:none}#vis[hidden]{display:none}#vis.cur{cursor:default}
 #vis canvas{position:absolute;inset:0;width:100%;height:100%}
 #vis .shade{position:absolute;inset:0;background:#000;opacity:1;transition:opacity var(--ft,2s) ease-in-out;pointer-events:none;z-index:3}
@@ -244,7 +244,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
 .tile:hover b{color:#fff}.tile[aria-pressed=true]{border-color:var(--ok);box-shadow:0 0 12px #3dff5a66}
 .tile:focus-visible{outline:2px solid var(--y);outline-offset:2px}
 .pop{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;width:min(440px,calc(100vw - 24px));background:linear-gradient(var(--c1),var(--c2));border:2px solid;border-color:#7d87a5 var(--lo) var(--lo) #7d87a5;box-shadow:0 0 0 1px #000,0 18px 40px #000d;padding:14px 16px;text-align:center}
-.pick{position:fixed;right:18px;bottom:18px;z-index:55;width:min(340px,calc(100vw - 24px));background:linear-gradient(#262c3c,#141823);border:2px solid;border-color:#7d87a5 var(--lo) var(--lo) #7d87a5;box-shadow:0 0 0 1px #000,0 14px 34px #000c,0 0 18px #3dff5a22;padding:0 7px 8px;animation:pin .35s ease-out}
+.pick{position:fixed;right:18px;bottom:18px;z-index:85;width:min(340px,calc(100vw - 24px));background:linear-gradient(#262c3c,#141823);border:2px solid;border-color:#7d87a5 var(--lo) var(--lo) #7d87a5;box-shadow:0 0 0 1px #000,0 14px 34px #000c,0 0 18px #3dff5a22;padding:0 7px 8px;animation:pin .35s ease-out}
 .pick[hidden]{display:none}
 @keyframes pin{from{transform:translateY(14px);opacity:0}}
 .pick .bar{margin:0 -7px 7px;font-size:17px;letter-spacing:.24em}
@@ -264,6 +264,10 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
 .pick p em{font-style:normal;color:var(--ink)}
 .pick p{margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:15px/1.2 var(--pix);color:var(--dim);text-align:center;letter-spacing:.06em}
 @media(max-width:640px){.pick{right:12px;left:12px;width:auto;bottom:12px}}
+.bar{overflow:hidden}.bar b,.bar .count{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:420px){.bar{letter-spacing:.16em;gap:6px}.bar .count{letter-spacing:.06em}}
+.pick.sleep{max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:640px){.pick.sleep{left:12px;right:12px;width:auto;transform:none;top:50%;bottom:auto;translate:0 -50%}}
 .pop b{display:block;font:21px var(--pix);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .pop p{margin:0 0 12px;font-size:15px;line-height:1.45}
 .popbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -454,7 +458,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
   </div>
 </section>
 <div class="pick" id="pick" hidden role="dialog" aria-labelledby="pickH"><div class="bar"><i class="g"></i><b id="pickH">Next up? · <span id="pickT">0:30</span></b><i class="g"></i><button class="x" id="pickX" aria-label="Close and keep the queued next track" title="Close: keep the queued track">✕</button></div><ol id="pickL"></ol><div class="tm"><i id="pickBar"></i></div><p id="pickN">Pick one, or do nothing to keep the queue</p></div>
-<div class="pick sleep" id="sleepP" hidden role="dialog" aria-labelledby="sleepH"><div class="bar"><i class="g"></i><b id="sleepH">Sleep timer</b><i class="g"></i><button class="x" id="sleepX" aria-label="Close">✕</button></div><div class="opts" id="sleepO"><button class="k" data-sl="15">15 min</button><button class="k" data-sl="30">30 min</button><button class="k" data-sl="45">45 min</button><button class="k" data-sl="60">1 hour</button><button class="k" data-sl="90">90 min</button><button class="k" data-sl="120">2 hours</button><button class="k wide" data-sl="track">After this track</button><button class="k wide" id="sleepOff" data-sl="off">Timer off</button></div><p id="sleepN">Fades out gently over a minute, then stops</p></div>
+<div class="pick sleep" id="sleepP" hidden role="dialog" aria-labelledby="sleepH"><div class="bar"><i class="g"></i><b id="sleepH">Sleep timer</b><i class="g"></i><button class="x" id="sleepX" aria-label="Close">✕</button></div><div class="opts" id="sleepO"><button class="k" data-sl="5">5 min</button><button class="k" data-sl="10">10 min</button><button class="k" data-sl="15">15 min</button><button class="k" data-sl="20">20 min</button><button class="k" data-sl="25">25 min</button><button class="k" data-sl="30">30 min</button><button class="k" data-sl="40">40 min</button><button class="k" data-sl="45">45 min</button><button class="k" data-sl="50">50 min</button><button class="k" data-sl="60">1 hr</button><button class="k" data-sl="75">1h 15</button><button class="k" data-sl="90">1h 30</button><button class="k" data-sl="105">1h 45</button><button class="k" data-sl="120">2 hr</button><button class="k" data-sl="150">2h 30</button><button class="k" data-sl="180">3 hr</button><button class="k wide" data-sl="track">After this track</button><button class="k wide" id="sleepOff" data-sl="off">Timer off</button></div><p id="sleepN">Fades out gently over a minute, then stops</p></div>
 <div id="vis" hidden><canvas id="visC"></canvas><div class="words" id="visW"></div><div class="shade" id="visS"></div><button class="k vx" id="visX" aria-label="Close visuals">✕ Close</button><button class="k vn" id="visN" title="Nudge the beat forward a touch" aria-label="Nudge the beat forward">⇥</button></div>
 <footer class="foot"><div class="sub">Winamp 2.x pro DJ rack · YouTube crossfade console</div>🎮 More from j3d3: <a href="https://j3d3.itch.io" target="_blank" rel="noopener">j3d3.itch.io</a> · <a href="https://spawn.co/@j3d3/bloq" target="_blank" rel="noopener">BLOQ (Puzzle Arcade Game)</a></footer>
 <div class="pop" id="pop" role="dialog" aria-modal="false" aria-labelledby="popT" hidden>
@@ -1655,7 +1659,7 @@ setInterval(()=>{ if(!SL.mode) return;
 sleepUI();
 
 /* ---------- visuals: full-screen cities whose buildings dance like spectrum bars, with the track names drifting through ---------- */
-const VFONTS=[['Monoton',1],['Yellowtail',.9],['VT323',1.1],['Chakra Petch',1],['Bungee',1],['Rubik Mono One',.9],['Syne',1],['Pacifico',.9],['Audiowide',1],['Major Mono Display',1],['Bebas Neue',1.2],['Righteous',1]];
+const VFONTS=[['VT323',1.15],['Press Start 2P',.6],['Silkscreen',.8],['Pixelify Sans',.95],['DotGothic16',.9],['Share Tech Mono',.95],['Orbitron',.8],['Jersey 10',1.1],['Tiny5',.9],['Micro 5',1.2]];
 const rnd=(a,b)=>a+Math.random()*(b-a), pick1=a=>a[Math.random()*a.length|0];
 /* minimal neon cities: night skies, dark blocks, lit windows, glowing peak caps */
 const PAL=[
@@ -1671,12 +1675,12 @@ const PAL=[
  {n:'amber',sky:['#060300','#1c0e02','#3a1c04'],b:['#0c0601','#140a02'],edge:'#ffb21e',win:'#ffe7a0',acc:['#ffb21e','#ff6a1e','#fff1c4'],stars:1,refl:1,moon:1},
  {n:'mono',sky:['#000','#050505','#121212'],b:['#030303','#090909'],edge:'#f2f2f2',win:'#ffffff',acc:['#ffffff','#cccccc','#5fd4ff'],stars:1,shoot:1,planes:1},
  {n:'aurora',sky:['#010510','#04203a','#0a3a4a'],b:['#020a14','#04101c'],edge:'#7cffb0',win:'#d8fff0',acc:['#7cffb0','#5fd4ff','#ff6fd8'],stars:1,aurora:1,refl:1}];
-const CHUNKY=['Bungee','Rubik Mono One','Bebas Neue','Audiowide','Monoton','Righteous','Syne'];
-const ready=list=>{ const ok=list.filter(f=>document.fonts.check(`40px "${f}"`)); return ok.length?ok:['Chakra Petch'] };
-const ff=f=>`"${f}","Chakra Petch",sans-serif`;
+const CHUNKY=['Press Start 2P','Silkscreen','Pixelify Sans','Jersey 10','Tiny5','Micro 5','VT323','Orbitron'];
+const ready=list=>{ const ok=list.filter(f=>document.fonts.check(`40px "${f}"`)); return ok.length?ok:['VT323'] };
+const ff=f=>`"${f}",VT323,monospace`;
 const V={on:false,cv:null,x:null,w:0,h:0,city:PAL[0],style:'blocks',bars:[],back:[],peaks:[],stars:[],drops:[],planes:[],shoot:null,letters:[],raf:0,timer:0,last:0,off:0,vr:{}};
 function visFonts(){ if(V.fl) return; V.fl=1; const l=document.createElement('link'); l.rel='stylesheet';
-  l.href='https://fonts.googleapis.com/css2?family=Bungee&family=Rubik+Mono+One&family=Syne:wght@800&family=Pacifico&family=Audiowide&family=Major+Mono+Display&family=Bebas+Neue&family=Righteous&display=swap'; document.head.appendChild(l) }
+  l.href='https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans:wght@600&family=DotGothic16&family=Share+Tech+Mono&family=Orbitron:wght@700&family=Jersey+10&family=Tiny5&family=Micro+5&display=swap'; l.onload=()=>Promise.all([...CHUNKY,...VFONTS.map(f=>f[0])].map(f=>document.fonts.load(`40px "${f}"`))).catch(()=>{}); document.head.appendChild(l) }
 const VR=()=>devicePixelRatio>1?1.5:1;
 function visSize(){ const r=VR(); V.w=innerWidth; V.h=innerHeight; V.cv.width=V.w*r; V.cv.height=V.h*r; V.x.setTransform(r,0,0,r,0,0); buildScene(V.city,V.style) }
 const groundOf=c=>V.h*(c.floor||(c.refl&&V.vr.refl)?.76:.9);
@@ -2297,7 +2301,7 @@ function visShowWord(holdMs){
   const el=document.createElement('div'); el.className='w'; const [font,k]=pick1(VFONTS), c=V.city, col=pick1(c.acc), txt=visWords();
   const size=pick1(['s','s','l','l','xl','zoom']), vw=Math.min(innerWidth,innerHeight*1.8)/100;
   const px={s:rnd(2.2,3.4),l:rnd(7,11),xl:rnd(20,32),zoom:rnd(45,80)}[size]*vw*k;
-  el.style.cssText=`font-family:'${font}',sans-serif;font-size:${px}px;color:${col};text-shadow:0 0 ${px*.08}px ${col},0 0 ${px*.25}px ${col}88;font-weight:${font==='Syne'?800:400}`;
+  el.style.cssText=`font-family:'${font}',VT323,monospace;font-size:${px}px;color:${col};text-shadow:0 0 ${px*.08}px ${col},0 0 ${px*.25}px ${col}88;font-weight:${font==='Syne'?800:400}`;
   const anim=pick1(size==='xl'?['across','across','fade','letters']:size==='zoom'?['zoom','fade']:['fade','rise','letters','skew','flicker','across','vertical','blur']);
   if (anim==='letters') el.innerHTML=[...txt].map(ch=>`<span>${esc(ch)}</span>`).join(''); else el.textContent=txt;
   $('visW').appendChild(el); const W=innerWidth, H=innerHeight, w=el.offsetWidth, h=el.offsetHeight;
