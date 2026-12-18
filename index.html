@@ -2359,6 +2359,7 @@ function visShowWord(holdMs){
   const px={s:rnd(2.2,3.4),l:rnd(7,11),xl:rnd(20,32),zoom:rnd(45,80),down:rnd(4,9)}[size]*vw*k;
   el.style.cssText=`font-family:'${font}',VT323,monospace;font-size:${px}px;color:${col};text-shadow:0 0 ${px*.08}px ${col},0 0 ${px*.25}px ${col}88;font-weight:${font==='Syne'?800:400}`;
   const anim=size==='down'?'down':pick1(size==='xl'?['across','across','fade','letters']:size==='zoom'?['zoom','fade']:['fade','rise','letters','skew','flicker','across','vertical','blur']);
+  el.dataset.a=anim;
   if (anim==='down'){ el.style.writingMode='vertical-rl'; el.style.textOrientation='upright'; el.style.letterSpacing='-.08em' }
   if (anim==='letters') el.innerHTML=[...txt].map(ch=>`<span>${esc(ch)}</span>`).join(''); else el.textContent=txt;
   $('visW').appendChild(el); const W=innerWidth, H=innerHeight, w=el.offsetWidth, h=el.offsetHeight;
@@ -2374,8 +2375,11 @@ function visShowWord(holdMs){
   if (anim==='vertical'){ el.style.transformOrigin='left top'; kf=[{opacity:0,transform:'rotate(-90deg) translateX(-30%)'},{opacity:1,offset:.25},{opacity:1,offset:.75},{opacity:0,transform:'rotate(-90deg) translateX(10%)'}]; el.style.top=(H*.9)+'px' }
   if (anim==='down'){ el.style.top='0px'; el.style.left=rnd(.05*W,Math.max(.06*W,.95*W-w))+'px'; kf=[{opacity:0,transform:`translateY(${-h}px)`},{opacity:1,offset:.12},{opacity:1,offset:.88},{opacity:0,transform:`translateY(${H}px)`}] }
   if (anim==='zoom') kf=[{opacity:0,transform:`scale(${rnd(2.5,4)})`,filter:'blur(6px)'},{opacity:1,filter:'blur(0)',offset:.25},{opacity:1,offset:.8},{opacity:0,transform:'scale(1)'}];
-  if (anim==='letters'){ el.style.opacity=1; [...el.children].forEach((sp,i)=>sp.animate([{opacity:0,transform:`translateY(${rnd(-30,30)}px)`},{opacity:1,transform:'none',offset:.3},{opacity:1,offset:.75},{opacity:0}],{duration:D_,delay:i*60,easing:ease,fill:'both'})); setTimeout(()=>el.remove(),D_+[...txt].length*60+100); return }
-  el.animate(kf,{duration:anim==='down'?D_*1.3:D_,easing:anim==='across'||anim==='down'?'linear':ease,fill:'both'}).onfinish=()=>el.remove();
+  // every name keeps drifting gently; the scrolling passes never go faster than ~60px a second
+  const drift=()=>{ const sp=rnd(14,34)*(Math.random()<.5?-1:1), ang=Math.random()<.25?Math.PI/2:0; el.animate([{translate:'0 0'},{translate:`${Math.cos(ang)*sp*D_/1000}px ${Math.sin(ang)*sp*D_/1000}px`}],{duration:D_+[...txt].length*60,easing:'linear',fill:'both'}) };
+  if (anim==='letters'){ el.style.opacity=1; drift(); [...el.children].forEach((sp,i)=>sp.animate([{opacity:0,transform:`translateY(${rnd(-30,30)}px)`},{opacity:1,transform:'none',offset:.3},{opacity:1,offset:.75},{opacity:0}],{duration:D_,delay:i*60,easing:ease,fill:'both'})); setTimeout(()=>el.remove(),D_+[...txt].length*60+100); return }
+  const scroll=anim==='across'||anim==='down', dur=anim==='across'?Math.max(D_,(W+w)/60*1000):anim==='down'?Math.max(D_*1.3,(H+h)/60*1000):D_; if(!scroll) drift();
+  el.animate(kf,{duration:dur,easing:scroll?'linear':ease,fill:'both'}).onfinish=()=>el.remove();
 }
 function visCycle(){
   if (!V.on) return;
