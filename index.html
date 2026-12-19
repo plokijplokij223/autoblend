@@ -209,6 +209,8 @@ td{padding:0 6px;vertical-align:middle}
 td.n{color:#1f9e3a;text-align:right;width:3.2em;white-space:nowrap}
 tr.now td.n{color:#fff}
 td.tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:0;width:100%}
+td.tt.roll,.nm.roll,.pick .t.roll{text-overflow:clip}
+.nm small{text-indent:0}
 td.tt .gr{color:var(--y);font-style:normal;margin-left:6px}
 td.tt a{color:#1f9e3a;font-size:15px;margin-left:8px}
 td.du{color:#1f9e3a;white-space:nowrap}tr.now td.du{color:#fff}
@@ -219,6 +221,9 @@ td input.auto{color:var(--b)}
 td.ops{white-space:nowrap}
 td.ops button{all:unset;cursor:pointer;color:#1f9e3a;font:21px var(--pix);padding:4px 6px}
 td.ops button:hover{color:#fff}
+td.ops .nx{font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--a);border:1px solid #39405a;padding:1px 6px;margin-right:3px}
+td.ops .nx:hover{border-color:var(--a)}
+td.ops .nx:disabled{opacity:.25;pointer-events:none}
 td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
 #blist tr{cursor:grab}
 .count{font:19px var(--pix);color:var(--ok);letter-spacing:.06em;text-shadow:0 0 6px #3dff5a88;white-space:nowrap}
@@ -380,6 +385,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
     <div class="mset">
       <label for="fade">Fade</label><input type="range" id="fade" min="4" max="40" step="1" value="17"><output id="fadeV">17s</output>
       <label for="early">Early</label><input type="range" id="early" min="0" max="20" step="1" value="5"><output id="earlyV">5s</output>
+      <label for="skipin" title="Start each next song this far in, to skip long intros. A song with its own In point uses that instead">Next in</label><input type="range" id="skipin" min="0" max="60" step="1" value="0" title="Start each next song this far in, to skip long intros. A song with its own In point uses that instead"><output id="skipinV">0s</output>
       <label for="max">Pitch</label><input type="range" id="max" min="1" max="10" step="1" value="6"><output id="maxV">6%</output>
     </div>
     <div class="togs"><label class="k tog"><input type="checkbox" id="sync" checked><i class="led"></i>Beat sync</label><label class="k tog" title="About 45 seconds before each mix, offer three good next tracks to pick from"><input type="checkbox" id="suggest"><i class="led"></i>Suggest next</label></div>
@@ -430,7 +436,7 @@ td.ops button:focus-visible,.grip:focus-visible{outline:2px solid var(--y)}
         <button class="k" id="clear">Clear</button>
         <button class="k" id="share" title="Copy a link to this set list, with BPMs, keys and beat grids, to send to someone">⇪ Share set</button>
       </div>
-      <p id="addmsg">Drag ⋮⋮ to reorder · click a column to sort what’s still to play · ▶ plays a track next</p>
+      <p id="addmsg">Drag ⋮⋮ to reorder · click a column to sort what’s still to play · NEXT makes a track the next song</p>
     </div>
 
     <div class="win" id="browse">
@@ -484,7 +490,7 @@ const mkE = id => ({k:(++seq).toString(36)+Math.random().toString(36).slice(2,6)
 let queue = LS.get('queue',[]).map(x=>typeof x==='string'?mkE(x):x);   // older saves were plain ids
 let saved = LS.get('library',[]);               // playlists added by link: {list,title}
 let ytLists = LS.get('ytLists',[]);             // the signed-in account's playlists
-const set = Object.assign({fade:17,curve:'linear',sync:true,max:6,fxVol:45,early:5}, LS.get('settings',{}));
+const set = Object.assign({fade:17,curve:'linear',sync:true,max:6,fxVol:45,early:5,skipIn:0}, LS.get('settings',{}));
 if ((set.v||0)<4){ set.fade=17; set.max=6; set.curve='linear'; set.early=5; set.v=4; LS.set('settings',set) }   // new defaults for everyone once
 set.gentle=true;   // soft edges are always on
 const S = {cur:null, active:'A', phase:'idle', mix:null, paused:false, Q:null, sort:null};
@@ -496,7 +502,8 @@ const saveMeta = () => LS.set('meta',meta);
 const saveQueue = () => { LS.set('queue',queue); LS.set('seq',seq) };
 const idx = () => S.cur ? queue.findIndex(e=>e.k===S.cur) : -1;
 const nextIdx = () => { const i=idx(); return i>=0 && i+1<queue.length ? i+1 : -1 };
-const startPos = id => M(id).in||0;
+// where the next song comes in: its own In point, else the "Next in" slider (never past a third of a short track)
+const startPos = id => { const m=M(id); return m.in || Math.min(set.skipIn||0, m.dur?m.dur/3:60) };
 
 /* ---------- YouTube players ---------- */
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
@@ -1044,6 +1051,7 @@ function renderQueue(){
   const tb=$('queue');
   if (drag || (tb.contains(document.activeElement) && document.activeElement.tagName==='INPUT')){ rqPending=true; return }
   const ci=idx(), ni=S.phase==='idle'?-1:(S.mix?queue.findIndex(e=>e.k===S.mix.qk):nextIdx());
+  const L=locked();
   tb.innerHTML = queue.map((e,i)=>{ const m=M(e.id), t=m.title||e.id;
     const cls = i===ci&&S.phase!=='idle' ? 'now' : i===ni ? 'next' : ci>=0&&i<ci ? 'done' : '';
     const deck = i===ci&&S.phase!=='idle' ? S.active : S.mix&&i===ni ? S.mix.to : null;
@@ -1054,7 +1062,7 @@ function renderQueue(){
       <td><input type="number" step="0.1" min="60" max="200" placeholder="${lookups.has(e.id)?'…':m.bpmMiss?'?':'---'}" value="${m.bpm?+(+m.bpm).toFixed(2):''}" aria-label="BPM for ${esc(t)}" data-bpm="${e.k}"${m.bpmSrc&&m.bpmSrc!=='tap'&&m.bpmSrc!=='typed'?` class="auto" title="Measured from the ${esc(m.bpmSrc)} preview of ${esc(m.bpmRef||'')}"`:m.bpmMiss?` title="${esc(m.bpmMiss)}"`:''}></td>
       <td class="ky"${m.keyName?` title="${esc(m.keyName)}, measured from ${esc(m.keyRef||'')}"`:''}>${m.key||''}</td>
       <td class="du">${m.dur?fmt(m.dur):''}</td>
-      <td class="ops"><button data-find="${e.k}" title="Look up this track's BPM again" aria-label="Look up BPM for ${esc(t)}">⌕</button><button data-go="${e.k}" title="${S.phase==='idle'?'Start the set here':'Play this next'}" aria-label="Play ${esc(t)} next">▶</button><button data-del="${e.k}" title="Remove" aria-label="Remove ${esc(t)}">✕</button></td>
+      <td class="ops"><button data-find="${e.k}" title="Look up this track's BPM again" aria-label="Look up BPM for ${esc(t)}">⌕</button><button data-next="${e.k}" class="nx" title="Make this the next song" aria-label="Make ${esc(t)} the next song"${i===L||(S.phase!=='idle'&&(e.k===S.cur||e.k===S.mix?.qk))?' disabled':''}>Next</button>${S.phase==='idle'?`<button data-go="${e.k}" title="Start the set here" aria-label="Start the set at ${esc(t)}">▶</button>`:''}<button data-del="${e.k}" title="Remove" aria-label="Remove ${esc(t)}">✕</button></td>
     </tr>`}).join('');
   const tot=queue.reduce((a,e)=>a+(M(e.id).dur||0),0);
   $('count').textContent = queue.length ? `${queue.length} tracks${tot?' · '+fmt(tot):''}` : '';
@@ -1065,15 +1073,15 @@ const locked = () => S.phase==='idle' ? 0 : Math.max(idx()+1, S.mix ? queue.find
 const tb=$('queue');
 tb.addEventListener('focusout',()=>setTimeout(()=>{ if(rqPending){rqPending=false;renderQueue()} }));
 tb.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-go],button[data-del],button[data-find]'); if(!b) return;
+  const b=e.target.closest('button[data-go],button[data-next],button[data-del],button[data-find]'); if(!b) return;
   if (b.dataset.find){ const x=queue.find(q=>q.k===b.dataset.find); if(x) findBPM(x.id,true); return }
   if (b.dataset.del){ const k=b.dataset.del; if(k===S.cur||k===S.mix?.qk) return; queue=queue.filter(x=>x.k!==k) }
-  if (b.dataset.go){ const k=b.dataset.go;
-    if (S.phase==='idle'){ S.pick=k; play(); return }
-    if (k!==S.cur && k!==S.mix?.qk){ const e=queue.find(x=>x.k===k); queue.splice(queue.indexOf(e),1); queue.splice(locked(),0,e) } }
+  if (b.dataset.go){ S.pick=b.dataset.go; if(S.phase==='idle') play(); return }
+  if (b.dataset.next){ const k=b.dataset.next;
+    if (k!==S.cur && k!==S.mix?.qk){ const e=queue.find(x=>x.k===k); queue.splice(queue.indexOf(e),1); queue.splice(locked(),0,e); S.sort=null } }
   afterQueueChange();
 });
-tb.addEventListener('dblclick',e=>{ const tr=e.target.closest('tr'); if(tr&&!e.target.closest('input,button,a')) tr.querySelector('[data-go]').click() });
+tb.addEventListener('dblclick',e=>{ const tr=e.target.closest('tr'); if(tr&&!e.target.closest('input,button,a')) (tr.querySelector('[data-go]')||tr.querySelector('[data-next]')).click() });
 tb.addEventListener('change',e=>{ const k=e.target.dataset.bpm; if(!k) return;
   const v=parseFloat(e.target.value), m=M(queue.find(x=>x.k===k).id);
   if (v>=60&&v<=200){ if(m.bpm!==v){ if(m.anchor!=null && Math.abs((m.bpm||0)-v)>1.5) m.anchor=null; m.bpm=v; m.bpmSrc='typed' } } else { delete m.bpm; delete m.bpmSrc; m.anchor=null }
@@ -1130,11 +1138,11 @@ $('shuffle').onclick=()=>{ const L=locked(), r=mixShuffle(queue.slice(L), M(queu
 $('clear').onclick=()=>{ queue = S.phase==='idle' ? [] : queue.filter(e=>e.k===S.cur||e.k===S.mix?.qk); afterQueueChange() };
 
 /* ---------- transport ---------- */
-function loadOn(k, e, playNow){
+function loadOn(k, e, playNow, at){
   const d=D[k]; d.buffering=false; d.pre=false; d.glide=null; d.qk=e?.k||null;
   if (!e){ d.vid=null; d.p.stopVideo(); setVol(k,0); return }
   d.vid=e.id; d.rate=1; d.lastRate=1; d.p.setPlaybackRate(1);
-  if (playNow){ d.p.loadVideoById({videoId:d.vid,startSeconds:startPos(d.vid)}); setVol(k,100) }
+  if (playNow){ d.p.loadVideoById({videoId:d.vid,startSeconds:at??startPos(d.vid)}); setVol(k,100) }
   else { d.p.cueVideoById({videoId:d.vid,startSeconds:startPos(d.vid)}); setVol(k,0) }
 }
 /* ---------- suggest next: about 45s before a mix, offer three good follow-ups (the queued one counts) ---------- */
@@ -1197,7 +1205,7 @@ function play(){
     if (!queue.length){ status('Set list is empty: load a playlist below.'); return }
     let i=queue.findIndex(e=>e.k===S.pick); if(i<0) i=0; S.pick=null;
     S.cur=queue[i].k; S.active='A'; S.phase='playing'; S.paused=false;
-    loadOn('B',null); loadOn('A',queue[i],true); prepareNext();
+    loadOn('B',null); loadOn('A',queue[i],true,M(queue[i].id).in||0); prepareNext();
   } else if (S.paused){ S.paused=false; D[S.active].p.playVideo(); if(S.mix) D[S.mix.to].p.playVideo() }
   else { S.paused=true; D[S.active].p.pauseVideo(); if(S.mix) D[S.mix.to].p.pauseVideo() }
   setPlayBtn(); renderQueue();
@@ -1388,7 +1396,7 @@ function showDecks(){
     sp.querySelector('.pl').style.width = dur? (t/dur*100)+'%':'0';
     sp.querySelector('.ph').style.left = dur? (t/dur*100)+'%':'0';
     const mz=sp.querySelector('.mz'), ea=m.out&&m.out<dur?0:(set.early??5); mz.style.left = dur? Math.max(0,(end-set.fade-ea)/dur*100)+'%':'100%'; mz.style.width = dur? Math.min(100,set.fade/dur*100)+'%':'0';
-    sp.querySelector('.in').style.left = dur&&m.in? (m.in/dur*100)+'%':'-4px';
+    const inAt=m.in||(d.vid&&k!==S.active?startPos(d.vid):0); sp.querySelector('.in').style.left = dur&&inAt? (inAt/dur*100)+'%':'-4px';
     sp.querySelector('.tk').style.setProperty('--tick', dur? (30/dur*100)+'%':'10%');
     const sg=(m.segs||[]).map(x=>dur?`<i style="left:${(x.at/dur*100).toFixed(2)}%" title="${x.bpm} bpm tapped here"></i>`:'').join('');
     const se=sp.querySelector('.segs'); if(se.dataset.v!==sg){ se.dataset.v=sg; se.innerHTML=sg }
@@ -1436,11 +1444,31 @@ for (const k of ['A','B']){
 }
 function flash(id,txt){ const b=$(id), o=b.textContent; b.textContent=txt; setTimeout(()=>b.textContent=o,1200) }
 
+/* ---------- cut-off names roll along to show the rest: hover with a mouse, tap on a phone ---------- */
+const roll={el:null,an:null}, NAMES='td.tt,.nm,.pick .t';
+function rollStop(){ roll.an?.cancel(); roll.el?.classList.remove('roll'); roll.el=roll.an=null }
+function rollStart(el,once){
+  if (roll.el===el && el.isConnected && roll.an?.playState==='running') return;
+  rollStop(); if(!el) return;
+  const g=document.createRange(), cs=getComputedStyle(el); g.selectNodeContents(el);
+  const over=g.getBoundingClientRect().width-(el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)); if(over<3) return;
+  const go=(over+10)/45*1000, hold=700, all=hold+go+1100+450, x=`-${over+10}px`;   // steady 45px a second, pause at the end, slide back
+  el.classList.add('roll'); roll.el=el;
+  const an=roll.an=el.animate([{textIndent:'0px',offset:0},{textIndent:'0px',offset:hold/all},{textIndent:x,offset:(hold+go)/all},{textIndent:x,offset:(hold+go+1100)/all},{textIndent:'0px',offset:1}],{duration:all,iterations:once?1:Infinity});
+  an.onfinish=()=>{ if(roll.an===an) rollStop() } }
+document.addEventListener('pointerover',e=>{ if(e.pointerType==='touch') return;
+  const row=e.target.closest?.('tr,li,.pick button'), el=e.target.closest?.(NAMES)||row?.querySelector(NAMES);
+  if (el) rollStart(el); else rollStop() });
+document.documentElement.addEventListener('pointerleave',rollStop);
+document.addEventListener('click',e=>{ if(e.pointerType==='touch'&&!e.target.closest('a')){ const el=e.target.closest(NAMES); if(el) rollStart(el,true) } });
+
 /* ---------- settings ---------- */
 function bindSet(id,key,fmtv){ const e=$(id); if(e.type==='checkbox') e.checked=set[key]; else e.value=set[key];
   const up=()=>{ set[key]= e.type==='checkbox'?e.checked: e.type==='range'?+e.value:e.value; if(fmtv)$(id+'V').textContent=fmtv(set[key]); LS.set('settings',set) };
   e.addEventListener('input',up); e.addEventListener('change',up); up() }
-bindSet('fade','fade',v=>v+'s'); bindSet('early','early',v=>v+'s'); drawCurves(); bindSet('sync','sync'); bindSet('max','max',v=>v+'%');
+bindSet('fade','fade',v=>v+'s'); bindSet('early','early',v=>v+'s'); bindSet('skipin','skipIn',v=>v+'s');
+$('skipin').addEventListener('change',()=>{ const d=D[other(S.active)]; if(S.phase==='playing'&&!S.mix&&d.vid&&d.pre) d.p.seekTo(startPos(d.vid),true) });   // move the waiting song too
+ drawCurves(); bindSet('sync','sync'); bindSet('max','max',v=>v+'%');
 document.addEventListener('keydown',e=>{ if(e.target.matches('input,textarea,select,button')) return; if(e.code==='Space'){e.preventDefault();play()} });
 
 
